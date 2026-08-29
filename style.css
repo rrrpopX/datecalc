@@ -1,10 +1,9 @@
 /* ============================================================
    日期计算器 — 全局样式
-   三个响应式断点，统一实现 PC版 / 平板版 / 手机App版
-   ≥1024px  : PC网页版（原版本） — 大输入框、大间距、信息密度舒服
+   三个响应式断点，自动根据屏幕宽度切换：
+   ≥1024px  : PC网页版（电脑） — 顶部7个链接、大输入框、大间距、信息密度舒服
    768-1023 : 平板版 — 过渡尺寸
-   <768px   : 手机App版（仿安卓/苹果App）— 底部Tab、全宽卡片、大字号
-   额外：body.preview-mobile 类 = 强制在PC窗口里预览手机版
+   <768px   : 手机App版（推送到手机后自动切换）— 隐藏顶部导航、底部固定5Tab、全宽列表
    ============================================================ */
 
 :root {
@@ -450,7 +449,7 @@ footer {
   font-size: .95rem;
 }
 
-/* ================== 底部 Tab 栏（默认隐藏，手机和preview-mobile才显示） ================== */
+/* ================== 底部 Tab 栏（默认隐藏，真手机窄屏 <768px 才显示） ================== */
 .bottom-tab {
   display: none;
 }
@@ -612,176 +611,6 @@ footer {
   .bottom-tab a.active { color: var(--blue); }
   .bottom-tab a:active { background: var(--separator); }
 }
-
-/* ============================================================
-   🟡  PC里强制预览手机版（给 body 加 .preview-mobile 类）
-   把上面 @media 内的规则，用 body.preview-mobile 选择器前缀再写一遍
-   ============================================================ */
-body.preview-mobile { background: var(--bg); font-size: 15px; }
-body.preview-mobile nav {
-  height: auto;
-  padding: 10px 16px;
-  gap: 8px;
-  border-bottom: 1px solid var(--separator);
-}
-body.preview-mobile nav .links { display: none !important; }
-body.preview-mobile nav .logo { font-size: 1.15rem; }
-body.preview-mobile nav .logo span { font-size: 1.35rem; }
-body.preview-mobile #previewToggle span { display: none; }
-
-body.preview-mobile .hero { padding: 28px 16px 18px; }
-body.preview-mobile .hero h1 { font-size: 1.5rem; }
-body.preview-mobile .hero p { font-size: .9rem; }
-
-body.preview-mobile .card {
-  max-width: 420px !important;   /* 限制宽度：像手机中间一个框，而不是铺满PC屏 */
-  margin: 0 auto 14px;
-  border-radius: 18px;
-  box-shadow: 0 10px 40px rgba(0,0,0,.08);
-  background: #fff;
-}
-body.preview-mobile .card > h2 {
-  padding: 10px 20px 6px;
-  font-size: .85rem;
-  letter-spacing: .02em;
-}
-body.preview-mobile .form-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 20px;
-  border-top: 0.5px solid var(--separator);
-  gap: 16px;
-  flex-wrap: wrap;
-}
-body.preview-mobile .form-row:first-of-type { border-top: none; }
-body.preview-mobile .form-row label {
-  margin: 0;
-  padding: 0;
-  font-size: .95rem;
-  color: var(--text);
-  flex: 0 0 auto;
-  min-width: 72px;
-}
-body.preview-mobile .form-row input[type="date"],
-body.preview-mobile .form-row input[type="number"],
-body.preview-mobile .form-row input[type="datetime-local"],
-body.preview-mobile .form-row input[type="time"] {
-  padding: 6px 8px;
-  border: none;
-  border-radius: 0;
-  font-size: 1rem;
-  background: transparent;
-  text-align: right;
-  width: auto;
-  color: var(--text);
-}
-body.preview-mobile .form-row input:focus { background: transparent; border: none; }
-body.preview-mobile .form-row .lunar {
-  width: 100%;
-  display: block;
-  margin: 0;
-  text-align: right;
-  font-size: .75rem;
-  color: var(--text-muted);
-  margin-top: 4px;
-}
-
-body.preview-mobile .option-row {
-  padding: 14px 20px;
-  border-top: 0.5px solid var(--separator);
-}
-body.preview-mobile .option-row .o-label { font-size: .95rem; }
-
-body.preview-mobile .stepper-row {
-  padding: 14px 20px;
-  border-top: 0.5px solid var(--separator);
-}
-body.preview-mobile .stepper-row .s-label { font-size: .95rem; min-width: 24px; }
-body.preview-mobile .stepper-row .stepper-btns button {
-  width: 44px;
-  height: 36px;
-  border-radius: 9px;
-}
-body.preview-mobile .stepper-row .s-controls input[type="number"] { width: 64px; }
-
-body.preview-mobile .btn {
-  width: calc(100% - 32px);
-  max-width: 396px;
-  margin: 12px auto 10px;
-  padding: 14px;
-  font-size: 1.05rem;
-  border-radius: 14px;
-}
-
-body.preview-mobile .result {
-  max-width: 420px !important;
-  margin: 0 auto 14px;
-  border-radius: 18px;
-  box-shadow: 0 10px 40px rgba(0,0,0,.08);
-}
-body.preview-mobile .result .result-row { padding: 14px 20px; border-top: 0.5px solid var(--separator); }
-body.preview-mobile .result .result-row .r-label { font-size: .95rem; }
-body.preview-mobile .result .result-row .r-value { font-size: 1.35rem; }
-body.preview-mobile .result .result-row.main .r-value { font-size: 1.7rem; }
-
-body.preview-mobile .history-list li { padding: 12px 20px; border-top: 0.5px solid var(--separator); }
-body.preview-mobile .card > .history-list > li:first-child { border-top: none; }
-
-body.preview-mobile .grid {
-  padding: 0;
-  gap: 0;
-  max-width: 420px !important;
-  margin: 0 auto 14px;
-}
-body.preview-mobile .grid .tool-card {
-  padding: 20px;
-  border-radius: 0;
-  border-top: 0.5px solid var(--separator);
-  box-shadow: none;
-  margin: 0;
-}
-body.preview-mobile .grid .tool-card:first-child { border-top: none; border-radius: 18px 18px 0 0; }
-body.preview-mobile .grid .tool-card:last-child  { border-radius: 0 0 18px 18px; }
-body.preview-mobile .grid .tool-card .icon { font-size: 2rem; }
-
-body.preview-mobile footer { padding-bottom: 100px; }
-
-body.preview-mobile .bottom-tab {
-  display: flex;
-  position: fixed;
-  bottom: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 420px;
-  background: rgba(255,255,255,.95);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border-top: 0.5px solid var(--separator);
-  border: 1px solid var(--separator);
-  border-radius: 18px;
-  box-shadow: 0 10px 40px rgba(0,0,0,.12);
-  padding: 6px 4px 10px;
-  z-index: 200;
-  justify-content: space-around;
-}
-body.preview-mobile .bottom-tab a {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 6px 4px;
-  border-radius: 8px;
-  color: var(--text-muted);
-  font-size: .7rem;
-  text-decoration: none;
-}
-body.preview-mobile .bottom-tab a .tab-icon { font-size: 1.35rem; line-height: 1; }
-body.preview-mobile .bottom-tab a.active { color: var(--blue); }
-body.preview-mobile .bottom-tab a:active { background: var(--separator); }
-
 /* ================== 平板版（768-1023）过渡尺寸 ================== */
 @media (min-width: 769px) and (max-width: 1023px) {
   .hero { padding: 44px 24px 24px; }
