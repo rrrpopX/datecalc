@@ -1,0 +1,28 @@
+# 敏感文件
+.env
+*.key
+*.pem
+credentials*
+config.toml
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 临时文件
+.tmp/
+*.tmp
+*.bak
+*.log
+
+# 依赖
+node_modules/
+__pycache__/
+*.pyc
