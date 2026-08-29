@@ -46,11 +46,32 @@
     <input type="checkbox" id="workdays" style="width:18px;height:18px;cursor:pointer">
     <span>排除周末（只算工作日）</span>
   </label>
+  <label id="holiday-label" style="display:none;align-items:center;gap:8px;margin-top:8px;cursor:pointer">
+    <input type="checkbox" id="exclude-holidays" style="width:18px;height:18px;cursor:pointer">
+    <span>排除法定节假日（含调休补班）</span>
+  </label>
   <button class="btn" onclick="calc()" data-i18n="calc">Calculate</button>
   <div class="result" id="res"></div>
 </div>
+
+<div class="card" style="max-width:640px">
+  <h2>📋 历史记录</h2>
+  <ul class="history-list" id="history-list" style="padding:0;margin:0"></ul>
+</div>
+
 <footer><div data-i18n="footer"></div></footer>
+<script src="holidays.js"></script>
+<script src="history.js"></script>
 <script>
+// 勾选"排除周末"时显示"排除法定节假日"选项
+document.getElementById('workdays').addEventListener('change', function() {
+  const label = document.getElementById('holiday-label');
+  label.style.display = this.checked ? 'flex' : 'none';
+  if (!this.checked) {
+    document.getElementById('exclude-holidays').checked = false;
+  }
+});
+
 function calc(){
   const a=new Date(document.getElementById('d1').value);
   const b=new Date(document.getElementById('d2').value);
@@ -58,19 +79,29 @@ function calc(){
   const diff=Math.round(Math.abs(b-a)/864e5);
   const w=Math.floor(diff/7), d=diff%7, m=(diff/30.44).toFixed(1);
 
-  // 工作日计算
   const excludeWeekends=document.getElementById('workdays').checked;
+  const excludeHolidays=document.getElementById('exclude-holidays').checked;
   let workdays=diff;
+  let holidayNote='';
+
   if(excludeWeekends){
     workdays=0;
     const start=a<b?a:b, end=a<b?b:a;
-    const cur=new Date(start);
-    while(cur<=end){
-      const day=cur.getDay();
-      if(day!==0&&day!==6) workdays++;
-      cur.setDate(cur.getDate()+1);
+    workdays=countWorkdays(start, end, excludeHolidays) - 1; // 不含结束日
+
+    if(excludeHolidays){
+      // 统计节假日天数
+      const start2=a<b?a:b, end2=a<b?b:a;
+      let holidayDays=0;
+      const cur=new Date(start2);
+      while(cur<=end2){
+        if(isHoliday(cur)) holidayDays++;
+        cur.setDate(cur.getDate()+1);
+      }
+      holidayNote=`（排除周末+法定节假日${holidayDays}天，含调休补班）`;
+    }else{
+      holidayNote='（排除周末）';
     }
-    workdays--; // 不含结束日
   }
 
   let html=`<div class="big">${t('result_days').replace('{n}',diff.toLocaleString())}</div>
@@ -78,16 +109,25 @@ function calc(){
 
   if(excludeWeekends){
     html+=`<div class="detail" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--blue);font-size:1.1rem;color:var(--blue-dark);font-weight:600">
-      工作日：${workdays.toLocaleString()} 天（排除周末）
+      工作日：${workdays.toLocaleString()} 天${holidayNote}
     </div>`;
   }
 
   document.getElementById('res').innerHTML=html;
+
+  // 保存历史记录
+  const dateStr = (d)=>`${d.getMonth()+1}月${d.getDate()}日`;
+  const title = `${dateStr(a<b?a:b)} → ${dateStr(a<b?b:a)}`;
+  const result = `总${diff}天${excludeWeekends ? ' / 工作日'+workdays+'天'+holidayNote : ''}`;
+  saveHistory('between', title, result);
+  renderHistory('between');
 }
+
 document.addEventListener('DOMContentLoaded',()=>{
   const today=new Date(), prior=new Date();prior.setDate(prior.getDate()-30);
   document.getElementById('d1').valueAsDate=prior;
   document.getElementById('d2').valueAsDate=today;
+  renderHistory('between');
 });
 </script>
 

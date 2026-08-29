@@ -48,6 +48,10 @@
       <input type="checkbox" id="forward-weekend" style="width:18px;height:18px;cursor:pointer">
       <span>工期天数是工作日（排除周末顺延）</span>
     </label>
+    <label id="forward-holiday-label" style="display:none;align-items:center;gap:8px;margin-top:8px;cursor:pointer">
+      <input type="checkbox" id="forward-exclude-holidays" style="width:18px;height:18px;cursor:pointer">
+      <span>排除法定节假日（含调休补班）</span>
+    </label>
     <button class="btn" onclick="calcForward()">计算交付日期</button>
     <div class="result" id="forward-result"></div>
   </div>
@@ -64,16 +68,36 @@
         <input type="date" id="rev-deliver-date">
       </div>
     </div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:16px;cursor:pointer">
+      <input type="checkbox" id="rev-exclude-holidays" style="width:18px;height:18px;cursor:pointer">
+      <span>排除法定节假日（含调休补班）</span>
+    </label>
     <button class="btn" onclick="calcReverse()">计算工期天数</button>
     <div class="result" id="reverse-result"></div>
   </div>
+</div>
+
+<div class="card" style="max-width:640px">
+  <h2>📋 历史记录</h2>
+  <ul class="history-list" id="history-list" style="padding:0;margin:0"></ul>
 </div>
 
 <footer>
   <div>© 2026 日期计算器 — 个人定制工具</div>
 </footer>
 
+<script src="holidays.js"></script>
+<script src="history.js"></script>
 <script>
+// 正算模式：勾选"工作日"时显示"排除法定节假日"选项
+document.getElementById('forward-weekend').addEventListener('change', function() {
+  const label = document.getElementById('forward-holiday-label');
+  label.style.display = this.checked ? 'flex' : 'none';
+  if (!this.checked) {
+    document.getElementById('forward-exclude-holidays').checked = false;
+  }
+});
+
 // 模式切换
 function switchMode(mode) {
   const fwd = document.getElementById('forward-mode');
@@ -94,55 +118,42 @@ function switchMode(mode) {
   }
 }
 
-// 格式化日期为中文
 function fmtDate(d) {
   return d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日';
 }
 
-// 获取星期几中文
 function getWeekday(d) {
   return ['日','一','二','三','四','五','六'][d.getDay()];
 }
 
-// 计算从签约日加N天后的交付日
 function calcForward() {
   const signStr = document.getElementById('sign-date').value;
   const days = parseInt(document.getElementById('duration').value);
   const isWorkday = document.getElementById('forward-weekend').checked;
+  const excludeHolidays = document.getElementById('forward-exclude-holidays').checked;
 
   if (!signStr || !days || days < 1) return;
 
   const signDate = new Date(signStr);
-  const deliverDate = new Date(signDate);
+  let deliverDate;
 
   if (isWorkday) {
-    // 工作日模式：需要排除周末，顺延
-    let added = 0;
-    while (added < days) {
-      deliverDate.setDate(deliverDate.getDate() + 1);
-      const day = deliverDate.getDay();
-      if (day !== 0 && day !== 6) added++;
-    }
+    deliverDate = addWorkdays(signDate, days, excludeHolidays);
   } else {
-    // 自然日模式：直接加天数
+    deliverDate = new Date(signDate);
     deliverDate.setDate(deliverDate.getDate() + days);
   }
 
-  // 计算总跨度
   const totalDays = Math.round((deliverDate - signDate) / 864e5);
-  const calendarDays = totalDays;
+  const workdays = countWorkdays(signDate, deliverDate, excludeHolidays);
+  const holidayCount = totalDays - workdays;
 
-  // 计算实际工作日
-  let workdays = 0;
-  const cur = new Date(signDate);
-  while (cur <= deliverDate) {
-    const day = cur.getDay();
-    if (day !== 0 && day !== 6) workdays++;
-    cur.setDate(cur.getDate() + 1);
+  let note = '';
+  if (isWorkday && excludeHolidays) {
+    note = '（排除周末+法定节假日，含调休补班）';
+  } else if (isWorkday) {
+    note = '（排除周末）';
   }
-
-  // 检查是否跨周末
-  const crossWeekend = calendarDays > workdays;
 
   const result = document.getElementById('forward-result');
   result.innerHTML = `
@@ -150,15 +161,20 @@ function calcForward() {
     <div class="detail" style="margin-top:12px">
       <strong>签约日：</strong>${fmtDate(signDate)}（星期${getWeekday(signDate)}）<br>
       <strong>工期：</strong>${days} ${isWorkday ? '个工作日' : '个自然日'}<br>
-      <strong>实际跨度：</strong>${calendarDays} 天<br>
+      <strong>实际跨度：</strong>${totalDays} 天<br>
       <strong>含工作日：</strong>${workdays} 天<br>
-      <strong>含周末：</strong>${calendarDays - workdays} 天
+      <strong>非工作日：</strong>${holidayCount} 天
     </div>
-    ${crossWeekend ? '<div class="detail" style="margin-top:8px;color:var(--blue-dark);font-weight:600">⚠ 该工期跨度包含周末，交付日已顺延</div>' : ''}
+    ${isWorkday ? `<div class="detail" style="margin-top:8px;color:var(--blue-dark);font-weight:600">⚠ 工作日模式${note}，交付日已顺延</div>` : ''}
   `;
+
+  // 保存历史
+  const title = `正算：${fmtDate(signDate)} +${days}${isWorkday?'工作':'自然'}日 → ${fmtDate(deliverDate)}`;
+  const resultStr = `跨度${totalDays}天 / 工作日${workdays}天${note}`;
+  saveHistory('contract', title, resultStr);
+  renderHistory('contract');
 }
 
-// 反算：签约日到交付日的工期
 function calcReverse() {
   const signStr = document.getElementById('rev-sign-date').value;
   const deliverStr = document.getElementById('rev-deliver-date').value;
@@ -175,18 +191,11 @@ function calcReverse() {
   }
 
   const totalDays = Math.round((deliverDate - signDate) / 864e5);
-
-  // 计算工作日
-  let workdays = 0;
-  const cur = new Date(signDate);
-  while (cur <= deliverDate) {
-    const day = cur.getDay();
-    if (day !== 0 && day !== 6) workdays++;
-    cur.setDate(cur.getDate() + 1);
-  }
-
+  const excludeHolidays = document.getElementById('rev-exclude-holidays').checked;
+  const workdays = countWorkdays(signDate, deliverDate, excludeHolidays);
   const weeks = Math.floor(totalDays / 7);
   const remainDays = totalDays % 7;
+  const note = excludeHolidays ? '（排除法定节假日+周末，含调休补班）' : '（排除周末）';
 
   document.getElementById('reverse-result').innerHTML = `
     <div class="big">工期：${totalDays} 天</div>
@@ -194,22 +203,27 @@ function calcReverse() {
       <strong>签约日：</strong>${fmtDate(signDate)}（星期${getWeekday(signDate)}）<br>
       <strong>交付日：</strong>${fmtDate(deliverDate)}（星期${getWeekday(deliverDate)}）<br>
       <strong>总天数：</strong>${totalDays} 天（${weeks} 周零 ${remainDays} 天）<br>
-      <strong>工作日：</strong>${workdays} 天<br>
-      <strong>周末：</strong>${totalDays - workdays} 天
+      <strong>工作日：</strong>${workdays} 天${note}<br>
+      <strong>非工作日：</strong>${totalDays - workdays} 天
     </div>
   `;
+
+  // 保存历史
+  const title = `反算：${fmtDate(signDate)} → ${fmtDate(deliverDate)}`;
+  const resultStr = `总${totalDays}天 / 工作日${workdays}天${note}`;
+  saveHistory('contract', title, resultStr);
+  renderHistory('contract');
 }
 
-// 默认填充今天
 document.addEventListener('DOMContentLoaded', () => {
   const today = new Date().toISOString().split('T')[0];
   document.getElementById('sign-date').value = today;
   document.getElementById('rev-sign-date').value = today;
 
-  // 默认填充30天后
   const future = new Date();
   future.setDate(future.getDate() + 30);
   document.getElementById('rev-deliver-date').value = future.toISOString().split('T')[0];
+  renderHistory('contract');
 });
 </script>
 </body>
