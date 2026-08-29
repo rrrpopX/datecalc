@@ -1,31 +1,59 @@
-# DateCalc - 日期计算器
+# 🗓️ 日期计算器
 
-📅 日期计算器 - 天数计算、日期加减、工龄计算、纪念日倒计时。
+一个无广告、无追踪、纯前端的中文日期计算工具集。
 
-**在线体验**: https://rorojiao.github.io/datecalc/
+## ✨ 功能列表
 
-## Features
+| # | 功能 | 说明 |
+|---|------|------|
+| 1 | 📊 日期间隔计算 | 两日期间隔天数、周数、月数、年数，可排除周末和中国法定节假日 |
+| 2 | ➕ 日期加减 | 日期加减天数，支持天/周/月/年 |
+| 3 | 🎂 年龄计算 | 精确年龄、总天数、下次生日倒计时 |
+| 4 | 📆 星期查询 | 查某天是星期几，附历史上的今天 |
+| 5 | 📋 合同工期 | 工作日计算（排除周末+中国法定节假日+调休） |
+| 6 | 🏁 退休计算 | 基于2025年渐进式延迟退休政策，计算法定退休年龄和日期 |
+| 7 | ⏰ 倒数日 | 纪念日/截止日期倒计时 |
+| 8 | 🌿 节气节日 | 24节气 + 中国传统节日 + 公历节日查询 |
+| 9 | 💰 个税计算 | 个人所得税、五险一金、到手工资计算 |
 
-- 🌐 免费在线使用，无需下载
-- 📱 支持手机和电脑
-- 🔒 隐私安全，数据不上传
-- ⚡ 加载快速，无广告
+## 🌙 特色功能
 
-## 相关工具
+- **农历显示**：所有日期计算结果自动附带农历日期（1900-2100年）
+- **工作日计算**：内置2025-2027年中国法定节假日和调休数据
+- **延迟退休计算**：基于2024年全国人大常委会决定，支持男职工/女干部/女工人三类人群
+- **快捷日期按钮**：一键填入"今天/下周/下月/今年底"
+- **复制结果**：计算结果一键复制到剪贴板
+- **历史记录**：计算历史自动保存在浏览器本地
+- **回车计算**：按 Enter 键自动计算
 
-| 工具 | 链接 |
-|------|------|
-| 灵算阁 AI算命 | [fortune-tools](https://rorojiao.github.io/fortune-tools/) |
-| MysticFate 塔罗占卜 | [mysticfate](https://rorojiao.github.io/mysticfate/) |
-| 心理测试 | [psychetest](https://rorojiao.github.io/psychetest/) |
-| 智算计算器 | [calcsmart](https://rorojiao.github.io/calcsmart/) |
-| 开发者工具 | [devtoolbox](https://rorojiao.github.io/devtoolbox/) |
-| 健康计算器 | [healthcalc](https://rorojiao.github.io/healthcalc/) |
-| 单位换算 | [unitswitch](https://rorojiao.github.io/unitswitch/) |
-| 日期计算 | [datecalc](https://rorojiao.github.io/datecalc/) |
-| 2048游戏 | [merge-2048](https://rorojiao.github.io/merge-2048/) |
-| 周公解梦 | [dreamoracle](https://rorojiao.github.io/dreamoracle/) |
+## 🚀 使用方式
+
+### 在线访问
+部署到 GitHub Pages 后直接浏览器打开即可使用。
+
+### 本地运行
+```bash
+git clone https://github.com/rrrpopX/datecalc.git
+cd datecalc
+# 用浏览器打开 index.html，或启动本地服务器
+python -m http.server 8090
+```
+
+## 🛠️ 技术栈
+
+- HTML5 + CSS3 + JavaScript（纯前端，零依赖，零框架）
+- 所有计算在浏览器本地完成，数据不上传
+
+## 📄 许可证
+
+MIT License
+
+## 🙏 致谢
+
+本项目基于 [rorojiao/datecalc](https://github.com/rorojiao/datecalc)（MIT 协议）进行二次开发和功能扩展。
+
+退休计算算法参考 [terryxc/china-legal-retirement-age-calculator](https://github.com/terryxc/china-legal-retirement-age-calculator)（MIT 协议）。
 
 ---
 
-*Built with ❤️ | [More Tools](https://rorojiao.github.io/fortune-tools/)*
+*无广告 · 无统计 · 无追踪 · 支持农历与工作日计算*
