@@ -21,7 +21,10 @@
     <a href="contract.html">合同工期</a>
   </div>
   <div class="nav-right">
-    <button class="clear-btn" onclick="clearAll()" title="清空">🗑</button>
+    <button class="icon-btn" id="previewToggle" onclick="togglePreview()" title="预览手机版/PC版">
+      📱<span>预览手机版</span>
+    </button>
+    <button class="icon-btn" onclick="clearAll()" title="清空">🗑 <span>清空</span></button>
   </div>
 </nav>
 
@@ -31,18 +34,16 @@
 </section>
 
 <div class="card">
-  <div class="list-row">
-    <div class="label">基准日期</div>
-    <div class="value">
-      <input type="date" id="base" onchange="calc()">
-      <div class="lunar" id="base-lunar"></div>
-    </div>
+  <div class="form-row">
+    <label for="base">基准日期</label>
+    <input type="date" id="base" onchange="calc()">
+    <span class="lunar" id="base-lunar"></span>
   </div>
 
   <!-- 天 -->
-  <div class="list-row">
-    <div class="label">天</div>
-    <div class="stepper">
+  <div class="stepper-row">
+    <div class="s-label">天</div>
+    <div class="s-controls">
       <div class="stepper-btns">
         <button onclick="step('d',1)">+</button>
         <button class="gray" onclick="step('d',-1)">-</button>
@@ -52,9 +53,9 @@
   </div>
 
   <!-- 周 -->
-  <div class="list-row">
-    <div class="label">周</div>
-    <div class="stepper">
+  <div class="stepper-row">
+    <div class="s-label">周</div>
+    <div class="s-controls">
       <div class="stepper-btns">
         <button onclick="step('w',1)">+</button>
         <button class="gray" onclick="step('w',-1)">-</button>
@@ -64,9 +65,9 @@
   </div>
 
   <!-- 月 -->
-  <div class="list-row">
-    <div class="label">月</div>
-    <div class="stepper">
+  <div class="stepper-row">
+    <div class="s-label">月</div>
+    <div class="s-controls">
       <div class="stepper-btns">
         <button onclick="step('m',1)">+</button>
         <button class="gray" onclick="step('m',-1)">-</button>
@@ -76,9 +77,9 @@
   </div>
 
   <!-- 年 -->
-  <div class="list-row">
-    <div class="label">年</div>
-    <div class="stepper">
+  <div class="stepper-row">
+    <div class="s-label">年</div>
+    <div class="s-controls">
       <div class="stepper-btns">
         <button onclick="step('y',1)">+</button>
         <button class="gray" onclick="step('y',-1)">-</button>
@@ -114,6 +115,28 @@
 <script src="lunar.js"></script>
 <script>
 const WK = ['日','一','二','三','四','五','六'];
+
+// 📱 预览手机版 / PC版 切换（跨页面保持）
+function togglePreview() {
+  document.body.classList.toggle('preview-mobile');
+  const isOn = document.body.classList.contains('preview-mobile');
+  const btn = document.getElementById('previewToggle');
+  if (btn) {
+    const span = btn.querySelector('span');
+    if (span) span.textContent = isOn ? '返回PC版' : '预览手机版';
+  }
+  try { localStorage.setItem('preview-mobile', isOn ? '1' : '0'); } catch(e) {}
+}
+(function restorePreview() {
+  try {
+    if (localStorage.getItem('preview-mobile') === '1') document.body.classList.add('preview-mobile');
+  } catch(e) {}
+  const btn = document.getElementById('previewToggle');
+  if (btn) {
+    const span = btn.querySelector('span');
+    if (span) span.textContent = document.body.classList.contains('preview-mobile') ? '返回PC版' : '预览手机版';
+  }
+})();
 
 function step(type, delta) {
   let id = {d:'d', w:'w', m:'mo', y:'y'}[type];

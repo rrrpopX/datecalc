@@ -23,7 +23,10 @@
     <a href="contract.html">合同工期</a>
   </div>
   <div class="nav-right">
-    <button class="clear-btn" onclick="clearAll()" title="清空">🗑</button>
+    <button class="icon-btn" id="previewToggle" onclick="togglePreview()" title="预览手机版/PC版">
+      📱<span>预览手机版</span>
+    </button>
+    <button class="icon-btn" onclick="clearAll()" title="清空">🗑 <span>清空</span></button>
   </div>
 </nav>
 
@@ -33,43 +36,33 @@
 </section>
 
 <div class="card">
-  <div class="list-row">
-    <div class="label">开始日期</div>
-    <div class="value">
-      <input type="date" id="d1" onchange="updateLunarLabels()">
-      <div class="lunar" id="d1-lunar"></div>
-    </div>
+  <div class="form-row">
+    <label for="d1">开始日期</label>
+    <input type="date" id="d1" onchange="updateLunarLabels()">
+    <span class="lunar" id="d1-lunar"></span>
   </div>
-  <div class="list-row">
-    <div class="label">结束日期</div>
-    <div class="value">
-      <input type="date" id="d2" onchange="updateLunarLabels()">
-      <div class="lunar" id="d2-lunar"></div>
-    </div>
+  <div class="form-row">
+    <label for="d2">结束日期</label>
+    <input type="date" id="d2" onchange="updateLunarLabels()">
+    <span class="lunar" id="d2-lunar"></span>
   </div>
-  <div class="list-row">
-    <div class="label">包括结束日期</div>
-    <div class="switch-wrap">
-      <label class="switch" id="sw-include" onclick="toggleSwitch('sw-include', 'include-end')">
-        <input type="checkbox" id="include-end">
-      </label>
-    </div>
+  <div class="option-row">
+    <div class="o-label">包括结束日期</div>
+    <label class="switch" id="sw-include" onclick="toggleSwitch('sw-include', 'include-end')">
+      <input type="checkbox" id="include-end">
+    </label>
   </div>
-  <div class="list-row">
-    <div class="label">排除周末</div>
-    <div class="switch-wrap">
-      <label class="switch" id="sw-workday" onclick="toggleSwitch('sw-workday', 'workdays')">
-        <input type="checkbox" id="workdays">
-      </label>
-    </div>
+  <div class="option-row">
+    <div class="o-label">排除周末</div>
+    <label class="switch" id="sw-workday" onclick="toggleSwitch('sw-workday', 'workdays')">
+      <input type="checkbox" id="workdays">
+    </label>
   </div>
-  <div class="list-row" id="holiday-row" style="display:none">
-    <div class="label">排除节假日</div>
-    <div class="switch-wrap">
-      <label class="switch" id="sw-holiday" onclick="toggleSwitch('sw-holiday', 'exclude-holidays')">
-        <input type="checkbox" id="exclude-holidays">
-      </label>
-    </div>
+  <div class="option-row" id="holiday-row" style="display:none">
+    <div class="o-label">排除节假日</div>
+    <label class="switch" id="sw-holiday" onclick="toggleSwitch('sw-holiday', 'exclude-holidays')">
+      <input type="checkbox" id="exclude-holidays">
+    </label>
   </div>
 </div>
 
@@ -114,6 +107,34 @@ function toggleSwitch(swId, cbId) {
     }
   }
 }
+
+// 📱 预览手机版 / PC版 切换（把结果存 localStorage，跨页面保持）
+function togglePreview() {
+  document.body.classList.toggle('preview-mobile');
+  const isOn = document.body.classList.contains('preview-mobile');
+  const btn = document.getElementById('previewToggle');
+  if (btn) {
+    const span = btn.querySelector('span');
+    if (span) span.textContent = isOn ? '返回PC版' : '预览手机版';
+  }
+  try {
+    localStorage.setItem('preview-mobile', isOn ? '1' : '0');
+  } catch(e) {}
+}
+// 页面加载时恢复预览状态
+(function restorePreview() {
+  try {
+    if (localStorage.getItem('preview-mobile') === '1') {
+      document.body.classList.add('preview-mobile');
+    }
+  } catch(e) {}
+  // 同步按钮文字
+  const btn = document.getElementById('previewToggle');
+  if (btn) {
+    const span = btn.querySelector('span');
+    if (span) span.textContent = document.body.classList.contains('preview-mobile') ? '返回PC版' : '预览手机版';
+  }
+})();
 
 // 更新农历标签
 function updateLunarLabels() {
