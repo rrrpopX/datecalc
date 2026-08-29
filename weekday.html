@@ -1,89 +1,136 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN" bgcolor="#F5F5F7">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What Day of the Week Was It? | 星期几查询 – DateCalc</title>
-<meta name="description" content="Find out what day of the week any date falls on, plus what happened on this day in history. 查询任意日期是星期几。">
-<link rel="canonical" href="https://rorojiao.github.io/datecalc/weekday.html">
-<!-- ✅ 安全网：即使外部 style.css 加载失败，也有背景+最小样式，绝对不会黑屏 -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星期查询 – 日期计算器</title>
+<meta name="description" content="查询任意日期是星期几，附带历史上这一天发生的大事与农历日期。">
+<meta name="keywords" content="星期查询,星期几,农历,历史上的今天">
+<link rel="canonical" href="weekday.html">
 <style>
-  html, body { background-color: #F5F5F7 !important; color: #1D1D1F; }
-  body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; min-height: 100vh; }
-  #css-safety-banner { display:block; background:#FF3B30; color:#fff; padding:12px 16px; font-size:15px; line-height:1.6; text-align:center; font-weight:500; }
-  #css-safety-banner a { color:#fff; text-decoration:underline; font-weight:700; }
+  html, body { background-color: #F5F5F7 !important; }
+  #css-safety-banner { color:#fff; background:#DC2626; padding:10px 16px; text-align:center; font-weight:700; display:block; }
+  #css-safety-banner code { background:#7F1D1D; padding:2px 8px; border-radius:4px; }
 </style>
-<link rel="stylesheet" href="style.css"><script src="i18n.js"></script>
-    <meta property="og:title" content="What Day of the Week Was It? | 星期几查询 – DateCalc">
-    <meta property="og:description" content="Find out what day of the week any date falls on, plus what happened on this day in history. 查询任意日期是星期几。">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://rorojiao.github.io/datecalc/weekday.html">
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "What Day of the Week Was It? | 星期几查询 – DateCalc",
-        "description": "Find out what day of the week any date falls on, plus what happened on this day in history. 查询任意日期是星期几。",
-        "url": "https://rorojiao.github.io/datecalc/weekday.html",
-        "applicationCategory": "UtilityApplication",
-        "operatingSystem": "All",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-    }
-    </script>
+<link rel="stylesheet" href="style.css">
 </head>
-<body bgcolor="#F5F5F7">
-<div id="css-safety-banner" class="css-loaded-ok">
-  ⚠️ 样式没有加载成功！→ <a href="http://localhost:8090/weekday.html" target="_blank">点我打开正确地址（localhost:8090）</a>
-</div>
-<nav>
-  <a class="logo" href="index.html"><span>📅</span> 日期计算器</a>
-  <div class="links">
-    <a href="index.html" data-i18n="home">Home</a>
-    <a href="between.html" data-i18n="between">Days Between</a>
-    <a href="add.html" data-i18n="add">Add/Sub Days</a>
-    <a href="age.html" data-i18n="age">Age Calc</a>
-    <a href="weekday.html" class="active" data-i18n="weekday">Weekday</a>
-  </div>
-  <button class="lang-btn" id="langBtn" onclick="toggleLang()">中文</button>
-</nav>
-<section class="hero"><h1 data-i18n="tool4_t">Day of Week</h1><p data-i18n="tool4_d"></p></section>
-<div class="card">
-  <label data-i18n="pick_date">Pick a Date</label><input type="date" id="wd">
-  <button class="btn" onclick="calc()" data-i18n="find_weekday">Find Weekday</button>
-  <div class="result" id="res"></div>
-  <h2 style="margin-top:28px" data-i18n="on_this_day">On This Day in History</h2>
-  <ul class="history-list" id="history"></ul>
-</div>
-<footer><div data-i18n="footer"></div></footer>
-<script>
-const EVENTS={
-"01-01":["1502 – Portuguese explorers reach Rio de Janeiro","1912 – Republic of China established / 中华民国成立"],
-"01-27":["1945 – Auschwitz liberated by Soviet troops"],
-"02-14":["1929 – St. Valentine's Day Massacre in Chicago"],
-"03-08":["1917 – International Women's Day protests spark Russian Revolution"],
-"04-12":["1961 – Yuri Gagarin becomes first human in space"],
-"05-01":["1886 – Haymarket affair begins in Chicago","International Workers' Day / 国际劳动节"],
-"06-06":["1944 – D-Day: Allied invasion of Normandy"],
-"07-04":["1776 – US Declaration of Independence"],
-"07-20":["1969 – Apollo 11: first humans land on the Moon"],
-"08-06":["1945 – Atomic bomb dropped on Hiroshima"],
-"09-11":["2001 – September 11 attacks in the United States"],
-"10-01":["1949 – People's Republic of China founded / 中华人民共和国成立"],
-"10-24":["1945 – United Nations officially established"],
-"11-09":["1989 – Fall of the Berlin Wall"],
-"12-25":["Christmas Day celebrated worldwide"],
-};
-function calc(){
-  const d=new Date(document.getElementById('wd').value);
-  if(isNaN(d))return;
-  const wd=weekdayName(d.getDay());
-  document.getElementById('res').innerHTML=
-    `<div class="big">${wd}</div><div class="detail">${fmtDate(d)}</div>`;
-  const key=String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  const ev=EVENTS[key]||[];
-  const ul=document.getElementById('history');
-  ul.innerHTML=ev.length ? ev.map(e=>`<li>${e}</li>`).join('') : `<li style="color:var(--text-muted)">${lang==='zh'?'暂无记录':'No notable events found for this date.'}</li>`;
-}
-document.addEventListener('DOMContentLoaded',()=>{document.getElementById('wd').valueAsDate=new Date();});
-</script>
+<body>
+<div id="css-safety-banner" class="css-loaded-ok">⚠️ style.css 加载失败，请检查端口/路径。当前本地：<code>http://localhost:8090/weekday.html</code></div>
 
-</body></html>
+<!-- ========== 导航栏（统一6个中文链接 + 🗑清空） ========== -->
+<nav>
+  <a class="logo" href="index.html"><span>🗓️</span> 日期计算器</a>
+  <div class="links">
+    <a href="index.html">首页</a>
+    <a href="between.html">日期间隔</a>
+    <a href="add.html">日期加减</a>
+    <a href="age.html">年龄计算</a>
+    <a href="weekday.html" class="active">星期查询</a>
+    <a href="contract.html">合同工期</a>
+  </div>
+  <button class="nav-btn" onclick="clearHistory()">🗑 清空</button>
+</nav>
+
+<!-- ========== HERO ========== -->
+<section class="hero">
+  <h1>星期查询</h1>
+  <p>查询任意日期是星期几，附带「历史上的今天」与农历</p>
+</section>
+
+<!-- ========== CARD（严格沿用原clone结构：label + input + btn + result + history-list） ========== -->
+<div class="card">
+  <label for="wd">选择日期</label>
+  <input type="date" id="wd" onchange="renderLunarWd()">
+  <small class="lunar" id="lunWd"></small>
+
+  <button class="btn" onclick="calc()">📅 查询星期</button>
+
+  <div class="result" id="res"></div>
+
+  <h2 style="margin-top:28px;font-size:1.15rem;color:var(--blue-dark)">📜 历史上的今天</h2>
+  <ul class="history-list" id="history"></ul>
+
+  <div class="history-card" id="historyBox"></div>
+</div>
+
+<footer>
+  <div>© 日期计算器 · 星期查询 · 历史上的今天 · 农历显示</div>
+</footer>
+
+<script src="lunar.js"></script>
+<script src="history.js"></script>
+<script>
+var WDNAMES = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+
+var EVENTS = {
+  "01-01": ["1502 – 葡萄牙探险者抵达里约热内卢", "1912 – 中华民国成立"],
+  "01-27": ["1945 – 苏联红军解放奥斯维辛集中营"],
+  "02-14": ["1929 – 芝加哥情人节大屠杀"],
+  "03-08": ["1917 – 国际妇女节抗议引发俄国革命"],
+  "03-12": ["1925 – 孙中山逝世"],
+  "04-12": ["1961 – 加加林成为首位进入太空的人类"],
+  "04-22": ["1970 – 首个世界地球日"],
+  "05-01": ["1886 – 芝加哥干草市场事件", "国际劳动节"],
+  "05-04": ["1919 – 五四运动爆发"],
+  "06-06": ["1944 – 诺曼底登陆（D-Day）"],
+  "07-01": ["1921 – 中国共产党成立"],
+  "07-04": ["1776 – 美国独立宣言发表"],
+  "07-07": ["1937 – 卢沟桥事变（七七事变）"],
+  "07-20": ["1969 – 阿波罗11号登月"],
+  "08-06": ["1945 – 广岛原子弹"],
+  "08-15": ["1945 – 日本宣布无条件投降"],
+  "09-10": ["1985 – 中国首个教师节"],
+  "09-11": ["2001 – 美国9·11事件"],
+  "10-01": ["1949 – 中华人民共和国成立"],
+  "10-24": ["1945 – 联合国正式成立"],
+  "11-09": ["1989 – 柏林墙倒塌"],
+  "11-11": ["1918 – 第一次世界大战结束"],
+  "12-13": ["2014 – 南京大屠杀死难者国家公祭日"],
+  "12-25": ["圣诞节"]
+};
+
+function fmt(d){ return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日'; }
+
+function renderLunarWd(){
+  var v = document.getElementById('wd').value;
+  if(!v){ document.getElementById('lunWd').innerHTML=''; return; }
+  try { document.getElementById('lunWd').innerHTML = '📜 ' + getLunarFull(new Date(v)); } catch(e){}
+}
+
+function calc(){
+  var d = new Date(document.getElementById('wd').value);
+  if(isNaN(d)) return;
+  var wd = WDNAMES[d.getDay()];
+
+  /* 农历 */
+  var lunarTxt = '';
+  try { lunarTxt = getLunarFull(d); } catch(e){}
+
+  document.getElementById('res').innerHTML =
+    '<div class="big">' + wd + '</div>' +
+    '<div class="detail">' +
+      '📅 公历：' + fmt(d) + '<br>' +
+      (lunarTxt ? '📜 农历：' + lunarTxt + '<br>' : '') +
+      '🔢 距今天：' + Math.round(Math.abs((new Date() - d)/86400000)) + ' 天' +
+    '</div>';
+
+  /* 历史上的今天 */
+  var key = String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  var ev = EVENTS[key] || [];
+  var ul = document.getElementById('history');
+  ul.innerHTML = ev.length
+    ? ev.map(function(e){ return '<li><strong>' + e + '</strong></li>'; }).join('')
+    : '<li style="color:var(--text-muted)">这一天暂无重大历史事件记录</li>';
+
+  saveHistory('weekday', fmt(d), wd + (lunarTxt ? ' / ' + lunarTxt : ''));
+  renderHistory('weekday');
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  document.getElementById('wd').valueAsDate = new Date();
+  renderLunarWd();
+  renderHistory('weekday');
+});
+</script>
+</body>
+</html>

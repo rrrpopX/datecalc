@@ -335,7 +335,22 @@ nav .nav-btn:hover {
 }
 .result:empty { display: none; }
 
-/* 结果行：左标签+右数值 （比原clone的 big/detail 更分栏清晰） */
+/* 原clone结果样式（age.html / weekday.html 仍沿用 .big / .detail） */
+.result .big {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--blue-dark);
+  padding: 16px 24px 4px;
+}
+.result .detail {
+  color: var(--text-muted);
+  padding: 0 24px 16px;
+  margin-top: 4px;
+  font-size: .98rem;
+  line-height: 1.8;
+}
+
+/* 结果行：左标签+右数值 （between/add 用 .result-row 分栏式） */
 .result .result-row {
   display: flex;
   align-items: baseline;
