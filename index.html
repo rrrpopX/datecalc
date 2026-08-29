@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN" bgcolor="#F5F5F7">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -14,8 +14,8 @@
   #css-safety-banner { display:block; background:#FF3B30; color:#fff; padding:12px 16px; font-size:15px; line-height:1.6; text-align:center; font-weight:500; }
   #css-safety-banner a { color:#fff; text-decoration:underline; font-weight:700; }
 </style>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗓️</text></svg>">
 <link rel="stylesheet" href="style.css">
-<script src="i18n.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"DateCalc","url":"https://rorojiao.github.io/datecalc/"}</script>
     <meta property="og:title" content="DateCalc – Free Date & Time Calculators | 日期计算器">
     <meta property="og:description" content="Free online date calculators: days between dates, age calculator, add/subtract days, day of week. 免费日期计算器。">
@@ -31,108 +31,108 @@
   ⚠️ 样式没有加载成功！→ <a href="http://localhost:8090/index.html" target="_blank">点我打开正确地址（localhost:8090）</a>
 </div>
 <nav>
-  <a class="logo" href="index.html"><span>📅</span> 日期计算器</a>
+  <a class="logo" href="index.html"><span>🗓️</span> 日期计算器</a>
   <div class="links">
-    <a href="index.html" class="active" data-i18n="home">Home</a>
-    <a href="between.html" data-i18n="between">Days Between</a>
-    <a href="add.html" data-i18n="add">Add/Sub Days</a>
-    <a href="age.html" data-i18n="age">Age Calc</a>
-    <a href="weekday.html" data-i18n="weekday">Weekday</a>
+    <a href="index.html" class="active">首页</a>
+    <a href="between.html">日期间隔</a>
+    <a href="add.html">日期加减</a>
+    <a href="age.html">年龄计算</a>
+    <a href="weekday.html">星期查询</a>
     <a href="contract.html">合同工期</a>
   </div>
-  <button class="lang-btn" id="langBtn" onclick="toggleLang()">中文</button>
+  <button class="nav-btn">🗑 清空</button>
 </nav>
 
 <section class="hero">
-  <h1 data-i18n="hero_title">Date & Time Calculators</h1>
-  <p data-i18n="hero_desc">Free online tools to calculate days between dates, add or subtract days, find your exact age, and more.</p>
+  <h1>日期计算器</h1>
+  <p>免费在线日期计算工具——日期间隔、日期加减、年龄计算、星期查询、合同工期，支持农历与工作日计算</p>
 </section>
 
 <div class="grid">
   <a href="between.html" class="tool-card">
     <div class="icon">📊</div>
-    <h3 data-i18n="tool1_t">Days Between Dates</h3>
-    <p data-i18n="tool1_d">Calculate the exact number of days between any two dates.</p>
-    <span class="btn" data-i18n="calc">Calculate</span>
+    <h3>日期间隔计算</h3>
+    <p>计算两个日期之间的精确天数、周数、月数，支持排除周末与法定节假日</p>
+    <span class="btn">计算</span>
   </a>
   <a href="add.html" class="tool-card">
     <div class="icon">➕</div>
-    <h3 data-i18n="tool2_t">Add / Subtract Days</h3>
-    <p data-i18n="tool2_d">Find a future or past date by adding or subtracting days.</p>
-    <span class="btn" data-i18n="calc">Calculate</span>
+    <h3>日期加减</h3>
+    <p>在某个日期上加减天/周/月/年，立即得到结果日期</p>
+    <span class="btn">计算</span>
   </a>
   <a href="age.html" class="tool-card">
     <div class="icon">🎂</div>
-    <h3 data-i18n="tool3_t">Age Calculator</h3>
-    <p data-i18n="tool3_d">Know your precise age in years, months, days & hours.</p>
-    <span class="btn" data-i18n="calc">Calculate</span>
+    <h3>年龄计算器</h3>
+    <p>精确计算你的年龄（年/月/天/小时），附下次生日倒计时</p>
+    <span class="btn">计算</span>
   </a>
   <a href="weekday.html" class="tool-card">
     <div class="icon">📆</div>
-    <h3 data-i18n="tool4_t">Day of Week</h3>
-    <p data-i18n="tool4_d">Find what day of the week any date falls on + history.</p>
-    <span class="btn" data-i18n="calc">Calculate</span>
+    <h3>星期查询</h3>
+    <p>查询任意日期是星期几，附带历史上的今天与农历</p>
+    <span class="btn">计算</span>
   </a>
   <a href="contract.html" class="tool-card">
     <div class="icon">📋</div>
     <h3>合同工期计算</h3>
-    <p>输入签约日和工期天数，自动算出交付日期和工作日，支持正算和反算。</p>
+    <p>输入签约日和工期天数，自动算出交付日期和工作日</p>
     <span class="btn">计算</span>
   </a>
 </div>
 
 
 <section class="faq-section" style="max-width:800px;margin:40px auto;padding:30px;background:#f8f9fa;border-radius:16px;">
-<h2 style="text-align:center;margin-bottom:24px;color:#333;">📚 Date Calculator Guide & FAQ</h2>
+<h2 style="text-align:center;margin-bottom:24px;color:#333;">📚 日期计算器使用指南与常见问题</h2>
 
 <div class="guide" style="margin-bottom:30px;line-height:1.8;color:#555;">
-<h3 style="color:#444;margin-bottom:12px;">How to Use DateCalc</h3>
-<p>DateCalc offers four essential date calculation tools, perfect for project planning, age tracking, event countdowns, and historical date research. All calculations account for leap years and varying month lengths automatically.</p>
+<h3 style="color:#444;margin-bottom:12px;">如何使用日期计算器</h3>
+<p>日期计算器提供五款实用的日期计算工具，适用于项目规划、年龄记录、活动倒计时与历史日期研究。所有计算均自动考虑闰年与不同月份的天数。</p>
 
-<h4 style="margin-top:16px;">📊 Days Between Dates</h4>
-<p>Calculate the exact number of days between any two dates. Useful for tracking project timelines, calculating rental periods, counting days until a deadline, or figuring out how many days between two historical events. The tool shows results in days, weeks, and also breaks it down into years, months, and days.</p>
+<h4 style="margin-top:16px;">📊 日期间隔计算</h4>
+<p>计算任意两个日期之间的精确天数。可用于追踪项目周期、计算租赁时长、统计截止日期前的剩余天数，或了解两个历史事件之间相隔多少天。结果会以天数、周数显示，并拆分为年、月、日。</p>
 
-<h4 style="margin-top:16px;">➕ Add / Subtract Days</h4>
-<p>Pick a start date and add or subtract any number of days to find the resulting date. Perfect for calculating delivery dates, warranty expiration, due dates, or "what date will it be in 90 days?" scenarios. Supports both positive (future) and negative (past) day counts.</p>
+<h4 style="margin-top:16px;">➕ 日期加减</h4>
+<p>选择一个起始日期，加上或减去任意天数，立即得到结果日期。适合计算交付日期、保修到期日、截止日期，或"90 天后是几月几号"这类问题。支持正数（未来）与负数（过去）天数。</p>
 
-<h4 style="margin-top:16px;">🎂 Age Calculator</h4>
-<p>Enter your birth date to get your precise age in years, months, days, and even hours. The tool also shows your next birthday countdown, total days lived, and your birth day of the week. Fun for birthday parties or answering "how old am I in days?"</p>
+<h4 style="margin-top:16px;">🎂 年龄计算器</h4>
+<p>输入出生日期，即可得到精确到年、月、日甚至小时的年龄。同时显示下一次生日倒计时、已生活的总天数，以及出生那天是星期几。适合生日聚会或回答"我活了多少天"。</p>
 
-<h4 style="margin-top:16px;">📆 Day of Week Finder</h4>
-<p>Enter any date to find out what day of the week it falls on. Works for past and future dates. Great for planning events ("What day is Christmas 2026?"), historical research ("What day was July 4, 1776?"), or scheduling. Also shows notable events that happened on that date in history.</p>
+<h4 style="margin-top:16px;">📆 星期查询</h4>
+<p>输入任意日期即可查询它是星期几，过去与未来的日期均适用。适合安排活动（"2026 年圣诞节是星期几？"）、历史研究（"1776 年 7 月 4 日是星期几？"）或日程规划，同时显示历史上当天发生的重要事件。</p>
 </div>
 
 <div class="faq-list" style="line-height:1.8;">
-<h3 style="color:#444;margin-bottom:16px;">❓ Frequently Asked Questions</h3>
+<h3 style="color:#444;margin-bottom:16px;">❓ 常见问题</h3>
 
 <details style="margin-bottom:12px;padding:12px;background:#fff;border-radius:8px;border:1px solid #eee;">
-<summary style="font-weight:600;cursor:pointer;color:#333;">How does the calculator handle leap years?</summary>
-<p style="margin-top:8px;color:#666;">Our calculator fully accounts for leap years using the Gregorian calendar rules: a year is a leap year if divisible by 4, except centuries (divisible by 100), unless also divisible by 400. So 2024 is a leap year, 1900 was not, but 2000 was. This affects February (28 vs 29 days) and the total days in a year (365 vs 366).</p>
+<summary style="font-weight:600;cursor:pointer;color:#333;">计算器如何处理闰年？</summary>
+<p style="margin-top:8px;color:#666;">我们的计算器完全遵循公历（格里高利历）闰年规则：能被 4 整除的年份是闰年，但能被 100 整除的不是，除非还能被 400 整除。因此 2024 年是闰年，1900 年不是，2000 年则是。这会影响二月（28 天或 29 天）以及全年的总天数（365 天或 366 天）。</p>
 </details>
 
 <details style="margin-bottom:12px;padding:12px;background:#fff;border-radius:8px;border:1px solid #eee;">
-<summary style="font-weight:600;cursor:pointer;color:#333;">What's the difference between calendar days and business days?</summary>
-<p style="margin-top:8px;color:#666;">Calendar days include all days (weekends and holidays), while business days typically only count Monday through Friday, excluding public holidays. DateCalc currently calculates calendar days. For business day calculations, a general rule of thumb: multiply business days by 7/5 to estimate calendar days, or subtract weekends manually.</p>
+<summary style="font-weight:600;cursor:pointer;color:#333;">自然日和工作日有什么区别？</summary>
+<p style="margin-top:8px;color:#666;">自然日包含所有日期（周末和节假日），而工作日通常只统计周一到周五，并排除法定节假日。日期计算器目前主要计算自然日。若需估算工作日，可按"工作日 × 7/5"大致换算成自然日，或手动扣除周末。</p>
 </details>
 
 <details style="margin-bottom:12px;padding:12px;background:#fff;border-radius:8px;border:1px solid #eee;">
-<summary style="font-weight:600;cursor:pointer;color:#333;">Can I calculate dates before the year 1?</summary>
-<p style="margin-top:8px;color:#666;">The calculator works best with dates in the Common Era (CE/AD). For very ancient dates, accuracy depends on the calendar system used. The Gregorian calendar we use was only adopted in 1582, and dates before that were under the Julian calendar (which had slightly different leap year rules). For most practical purposes, dates from year 1 to 9999 work accurately.</p>
+<summary style="font-weight:600;cursor:pointer;color:#333;">可以计算公元 1 年之前的日期吗？</summary>
+<p style="margin-top:8px;color:#666;">计算器对公元纪年（CE/AD）范围内的日期最为准确。对更古老的日期，精度取决于所采用的历法体系。我们使用的公历直到 1582 年才确立，此前的日期采用儒略历（闰年规则略有不同）。在大多数实用场景下，公元 1 年至 9999 年之间的日期都能准确计算。</p>
 </details>
 
 <details style="margin-bottom:12px;padding:12px;background:#fff;border-radius:8px;border:1px solid #eee;">
-<summary style="font-weight:600;cursor:pointer;color:#333;">How precise is the age calculator?</summary>
-<p style="margin-top:8px;color:#666;">Our age calculator is precise to the day. It correctly accounts for varying month lengths and leap years when calculating the difference. The hours/minutes display uses a simplification (24 hours per day) from midnight. For legal purposes, age is typically determined by the date alone, not the time of birth.</p>
+<summary style="font-weight:600;cursor:pointer;color:#333;">年龄计算器有多精确？</summary>
+<p style="margin-top:8px;color:#666;">我们的年龄计算器精确到天。在计算差值时会正确考虑不同月份的长度与闰年。小时/分钟的显示采用从午夜起按每天 24 小时折算的简化方式。出于法律用途，年龄通常仅由日期决定，而非出生时刻。</p>
 </details>
 
 <details style="margin-bottom:12px;padding:12px;background:#fff;border-radius:8px;border:1px solid #eee;">
-<summary style="font-weight:600;cursor:pointer;color:#333;">Why does "30 days from January 31" give March 2?</summary>
-<p style="margin-top:8px;color:#666;">This is correct! January has 31 days, so from Jan 31: the remaining 0 days in January + 28 days in February (non-leap year) + 2 days in March = 30 days, landing on March 2nd. Our calculator adds exact days rather than months, which avoids the ambiguity of "one month" (28, 29, 30, or 31 days?).</p>
+<summary style="font-weight:600;cursor:pointer;color:#333;">为什么"1 月 31 日加 30 天"会得到 3 月 2 日？</summary>
+<p style="margin-top:8px;color:#666;">这是正确的！1 月有 31 天，从 1 月 31 日起：1 月剩余 0 天 + 2 月 28 天（非闰年）+ 3 月 2 天 = 30 天，落点即 3 月 2 日。我们的计算器按确切天数累加，而非按月累加，从而避免了"一个月"究竟算 28、29、30 还是 31 天的歧义。</p>
 </details>
 
 <details style="margin-bottom:12px;padding:12px;background:#fff;border-radius:8px;border:1px solid #eee;">
-<summary style="font-weight:600;cursor:pointer;color:#333;">What are some fun facts about dates?</summary>
-<p style="margin-top:8px;color:#666;">The Gregorian calendar repeats every 400 years exactly (146,097 days). The 13th of a month is slightly more likely to fall on a Friday than any other day. February is the only month that can pass without a full moon. The year 2026 starts on a Thursday. Try entering your birthday to discover what day of the week you were born!</p>
+<summary style="font-weight:600;cursor:pointer;color:#333;">关于日期有哪些趣味知识？</summary>
+<p style="margin-top:8px;color:#666;">公历每 400 年精确循环一次（共 146,097 天）。一个月的 13 号比其他日子略更倾向于落在星期五。二月是唯一可能没有满月的月份。2026 年从星期四开始。试试输入你的生日，看看你出生那天是星期几！</p>
 </details>
 </div>
 
@@ -140,7 +140,7 @@
 </section>
 
 <footer>
-  <div data-i18n="footer">© 2026 日期计算器 — 个人定制工具</div>
+  <div>© 日期计算器 · 无广告 · 无统计 · 支持农历与工作日计算</div>
 </footer>
 </body>
 </html>

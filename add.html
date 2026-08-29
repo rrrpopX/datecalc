@@ -12,6 +12,7 @@
   #css-safety-banner { color:#fff; background:#DC2626; padding:10px 16px; text-align:center; font-weight:700; display:block; }
   #css-safety-banner code { background:#7F1D1D; padding:2px 8px; border-radius:4px; }
 </style>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗓️</text></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -41,7 +42,7 @@
 <div class="card">
   <!-- ① 原结构：单栏 标签 + 输入框 -->
   <label for="base">基准日期</label>
-  <input type="date" id="base" onchange="renderLunarBase()">
+  <input type="date" id="base" onchange="renderLunarBase()" onkeydown="if(event.key==='Enter')calc()">
   <small class="lunar" id="lunBase"></small>
 
   <hr class="sep">
@@ -51,7 +52,7 @@
     <label>天</label>
     <div class="op-controls">
       <button class="op" onclick="changeVal('d',-1)">−</button>
-      <input type="number" id="d" value="0" min="-9999" max="9999">
+      <input type="number" id="d" value="0" min="-9999" max="9999" onkeydown="if(event.key==='Enter')calc()">
       <button class="op blue" onclick="changeVal('d',1)">+</button>
     </div>
   </div>
@@ -60,7 +61,7 @@
     <label>周</label>
     <div class="op-controls">
       <button class="op" onclick="changeVal('w',-1)">−</button>
-      <input type="number" id="w" value="0" min="-999" max="999">
+      <input type="number" id="w" value="0" min="-999" max="999" onkeydown="if(event.key==='Enter')calc()">
       <button class="op blue" onclick="changeVal('w',1)">+</button>
     </div>
   </div>
@@ -69,7 +70,7 @@
     <label>月</label>
     <div class="op-controls">
       <button class="op" onclick="changeVal('m',-1)">−</button>
-      <input type="number" id="m" value="0" min="-999" max="999">
+      <input type="number" id="m" value="0" min="-999" max="999" onkeydown="if(event.key==='Enter')calc()">
       <button class="op blue" onclick="changeVal('m',1)">+</button>
     </div>
   </div>
@@ -78,7 +79,7 @@
     <label>年</label>
     <div class="op-controls">
       <button class="op" onclick="changeVal('y',-1)">−</button>
-      <input type="number" id="y" value="0" min="-200" max="200">
+      <input type="number" id="y" value="0" min="-200" max="200" onkeydown="if(event.key==='Enter')calc()">
       <button class="op blue" onclick="changeVal('y',1)">+</button>
     </div>
   </div>
@@ -96,7 +97,7 @@
 </div>
 
 <footer>
-  <div>© 日期计算器 · 支持天 / 周 / 月 / 年 四维加减 · 自动显示农历与星期</div>
+  <div>© 日期计算器 · 无广告 · 无统计 · 支持农历与工作日计算</div>
 </footer>
 
 <script src="lunar.js"></script>

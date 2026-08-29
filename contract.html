@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" bgcolor="#F5F5F7">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,7 +12,7 @@
     #css-safety-banner a { color:#fff; text-decoration:underline; font-weight:700; }
   </style>
   <link rel="stylesheet" href="style.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗓️</text></svg>">
 </head>
 <body bgcolor="#F5F5F7">
 <div id="css-safety-banner" class="css-loaded-ok">
@@ -20,7 +20,7 @@
 </div>
 
 <nav>
-  <a class="logo" href="index.html"><span>📅</span> 日期计算器</a>
+  <a class="logo" href="index.html"><span>🗓️</span> 日期计算器</a>
   <div class="links">
     <a href="index.html">首页</a>
     <a href="between.html">日期间隔</a>
@@ -29,6 +29,7 @@
     <a href="weekday.html">星期查询</a>
     <a href="contract.html" class="active">合同工期</a>
   </div>
+  <button class="nav-btn" onclick="clearHistory()">🗑 清空</button>
 </nav>
 
 <div class="hero">
@@ -39,8 +40,8 @@
 <div class="card">
   <!-- 模式切换 -->
   <div style="display:flex;gap:12px;margin-bottom:24px">
-    <button id="mode-forward" class="btn" style="flex:1;margin:0" onclick="switchMode('forward')">正算：日期+天数 → 交付日</button>
-    <button id="mode-reverse" class="btn" style="flex:1;margin:0;background:var(--blue-light)" onclick="switchMode('reverse')">反算：签约日+交付日 → 工期</button>
+    <button id="mode-forward" class="btn mode-btn active" onclick="switchMode('forward')">正算：日期+天数 → 交付日</button>
+    <button id="mode-reverse" class="btn mode-btn" onclick="switchMode('reverse')">反算：签约日+交付日 → 工期</button>
   </div>
 
   <!-- 正算模式 -->
@@ -48,11 +49,11 @@
     <div class="row">
       <div>
         <label>签约日期</label>
-        <input type="date" id="sign-date">
+        <input type="date" id="sign-date" onkeydown="if(event.key==='Enter')calcForward()">
       </div>
       <div>
         <label>工期天数</label>
-        <input type="number" id="duration" placeholder="如：30" min="1" value="30">
+        <input type="number" id="duration" placeholder="如：30" min="1" value="30" onkeydown="if(event.key==='Enter')calcForward()">
       </div>
     </div>
     <label style="display:flex;align-items:center;gap:8px;margin-top:16px;cursor:pointer">
@@ -72,11 +73,11 @@
     <div class="row">
       <div>
         <label>签约日期</label>
-        <input type="date" id="rev-sign-date">
+        <input type="date" id="rev-sign-date" onkeydown="if(event.key==='Enter')calcReverse()">
       </div>
       <div>
         <label>交付日期</label>
-        <input type="date" id="rev-deliver-date">
+        <input type="date" id="rev-deliver-date" onkeydown="if(event.key==='Enter')calcReverse()">
       </div>
     </div>
     <label style="display:flex;align-items:center;gap:8px;margin-top:16px;cursor:pointer">
@@ -94,7 +95,7 @@
 </div>
 
 <footer>
-  <div>© 2026 日期计算器 — 个人定制工具</div>
+  <div>© 日期计算器 · 无广告 · 无统计 · 支持农历与工作日计算</div>
 </footer>
 
 <script src="holidays.js"></script>
@@ -119,13 +120,13 @@ function switchMode(mode) {
   if (mode === 'forward') {
     fwd.style.display = '';
     rev.style.display = 'none';
-    btnF.style.background = 'var(--blue)';
-    btnR.style.background = 'var(--blue-light)';
+    btnF.classList.add('active');
+    btnR.classList.remove('active');
   } else {
     fwd.style.display = 'none';
     rev.style.display = '';
-    btnR.style.background = 'var(--blue)';
-    btnF.style.background = 'var(--blue-light)';
+    btnR.classList.add('active');
+    btnF.classList.remove('active');
   }
 }
 
@@ -169,7 +170,7 @@ function calcForward() {
   const result = document.getElementById('forward-result');
   result.innerHTML = `
     <div class="big">交付日期：${fmtDate(deliverDate)}（星期${getWeekday(deliverDate)}）</div>
-    <div class="detail" style="margin-top:12px">
+    <div class="detail">
       <strong>签约日：</strong>${fmtDate(signDate)}（星期${getWeekday(signDate)}）<br>
       <strong>工期：</strong>${days} ${isWorkday ? '个工作日' : '个自然日'}<br>
       <strong>实际跨度：</strong>${totalDays} 天<br>
@@ -210,7 +211,7 @@ function calcReverse() {
 
   document.getElementById('reverse-result').innerHTML = `
     <div class="big">工期：${totalDays} 天</div>
-    <div class="detail" style="margin-top:12px">
+    <div class="detail">
       <strong>签约日：</strong>${fmtDate(signDate)}（星期${getWeekday(signDate)}）<br>
       <strong>交付日：</strong>${fmtDate(deliverDate)}（星期${getWeekday(deliverDate)}）<br>
       <strong>总天数：</strong>${totalDays} 天（${weeks} 周零 ${remainDays} 天）<br>

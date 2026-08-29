@@ -13,6 +13,7 @@
   #css-safety-banner { color:#fff; background:#DC2626; padding:10px 16px; text-align:center; font-weight:700; display:block; }
   #css-safety-banner code { background:#7F1D1D; padding:2px 8px; border-radius:4px; }
 </style>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗓️</text></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -44,12 +45,12 @@
   <div class="row">
     <div>
       <label for="d1">开始日期</label>
-      <input type="date" id="d1" onchange="renderLunar('d1','lun1')">
+      <input type="date" id="d1" onchange="renderLunar('d1','lun1')" onkeydown="if(event.key==='Enter')calc()">
       <small class="lunar" id="lun1"></small>
     </div>
     <div>
       <label for="d2">结束日期</label>
-      <input type="date" id="d2" onchange="renderLunar('d2','lun2')">
+      <input type="date" id="d2" onchange="renderLunar('d2','lun2')" onkeydown="if(event.key==='Enter')calc()">
       <small class="lunar" id="lun2"></small>
     </div>
   </div>
@@ -72,7 +73,7 @@
 </div>
 
 <footer>
-  <div>© 日期计算器 · 无广告 · 无统计 · 支持农历 + 中国法定节假日工作日计算</div>
+  <div>© 日期计算器 · 无广告 · 无统计 · 支持农历与工作日计算</div>
 </footer>
 
 <script src="lunar.js"></script>

@@ -12,6 +12,7 @@
   #css-safety-banner { color:#fff; background:#DC2626; padding:10px 16px; text-align:center; font-weight:700; display:block; }
   #css-safety-banner code { background:#7F1D1D; padding:2px 8px; border-radius:4px; }
 </style>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗓️</text></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -40,7 +41,7 @@
 <!-- ========== CARD（严格沿用原clone结构：label + input + btn + result + history-list） ========== -->
 <div class="card">
   <label for="wd">选择日期</label>
-  <input type="date" id="wd" onchange="renderLunarWd()">
+  <input type="date" id="wd" onchange="renderLunarWd()" onkeydown="if(event.key==='Enter')calc()">
   <small class="lunar" id="lunWd"></small>
 
   <button class="btn" onclick="calc()">📅 查询星期</button>
@@ -54,7 +55,7 @@
 </div>
 
 <footer>
-  <div>© 日期计算器 · 星期查询 · 历史上的今天 · 农历显示</div>
+  <div>© 日期计算器 · 无广告 · 无统计 · 支持农历与工作日计算</div>
 </footer>
 
 <script src="lunar.js"></script>
