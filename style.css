@@ -541,3 +541,57 @@ footer {
   color: var(--text-muted);
   line-height: 1.7;
 }
+
+/* ================== 首页 FAQ 区 ================== */
+.faq-section {
+  max-width: 800px;
+  margin: 40px auto;
+  padding: 30px;
+  background: var(--blue-soft);
+  border-radius: var(--radius-lg);
+}
+.faq-section h2 {
+  text-align: center;
+  margin-bottom: 24px;
+  color: var(--blue-dark);
+  font-size: 1.4rem;
+}
+.faq-section .guide {
+  margin-bottom: 30px;
+  line-height: 1.8;
+  color: var(--text-light);
+}
+.faq-section .guide h3 {
+  color: var(--blue-dark);
+  margin-bottom: 12px;
+  font-size: 1.1rem;
+}
+.faq-section .guide h4 {
+  margin-top: 16px;
+  color: var(--text);
+  font-size: 1rem;
+}
+.faq-section .faq-list {
+  line-height: 1.8;
+}
+.faq-section .faq-list h3 {
+  color: var(--blue-dark);
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+}
+.faq-section details {
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  background: #fff;
+  border-radius: var(--radius);
+  border: 1px solid var(--separator);
+}
+.faq-section details summary {
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text);
+}
+.faq-section details p {
+  margin-top: 8px;
+  color: var(--text-muted);
+}
