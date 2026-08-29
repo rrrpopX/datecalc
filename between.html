@@ -42,6 +42,10 @@
     <div><label data-i18n="start_date">Start Date</label><input type="date" id="d1"></div>
     <div><label data-i18n="end_date">End Date</label><input type="date" id="d2"></div>
   </div>
+  <label style="display:flex;align-items:center;gap:8px;margin-top:16px;cursor:pointer">
+    <input type="checkbox" id="workdays" style="width:18px;height:18px;cursor:pointer">
+    <span>排除周末（只算工作日）</span>
+  </label>
   <button class="btn" onclick="calc()" data-i18n="calc">Calculate</button>
   <div class="result" id="res"></div>
 </div>
@@ -53,9 +57,32 @@ function calc(){
   if(isNaN(a)||isNaN(b))return;
   const diff=Math.round(Math.abs(b-a)/864e5);
   const w=Math.floor(diff/7), d=diff%7, m=(diff/30.44).toFixed(1);
-  document.getElementById('res').innerHTML=
-    `<div class="big">${t('result_days').replace('{n}',diff.toLocaleString())}</div>
+
+  // 工作日计算
+  const excludeWeekends=document.getElementById('workdays').checked;
+  let workdays=diff;
+  if(excludeWeekends){
+    workdays=0;
+    const start=a<b?a:b, end=a<b?b:a;
+    const cur=new Date(start);
+    while(cur<=end){
+      const day=cur.getDay();
+      if(day!==0&&day!==6) workdays++;
+      cur.setDate(cur.getDate()+1);
+    }
+    workdays--; // 不含结束日
+  }
+
+  let html=`<div class="big">${t('result_days').replace('{n}',diff.toLocaleString())}</div>
      <div class="detail">${t('result_detail').replace('{w}',w).replace('{d}',d).replace('{m}',m)}</div>`;
+
+  if(excludeWeekends){
+    html+=`<div class="detail" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--blue);font-size:1.1rem;color:var(--blue-dark);font-weight:600">
+      工作日：${workdays.toLocaleString()} 天（排除周末）
+    </div>`;
+  }
+
+  document.getElementById('res').innerHTML=html;
 }
 document.addEventListener('DOMContentLoaded',()=>{
   const today=new Date(), prior=new Date();prior.setDate(prior.getDate()-30);
