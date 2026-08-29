@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN" bgcolor="#F5F5F7">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>退休时间计算 – 日期计算器</title>
+<meta name="description" content="基于2025年中国渐进式延迟退休政策，计算你的法定退休年龄、退休日期、延迟月数、弹性退休范围。">
+<meta name="keywords" content="退休计算器,延迟退休,法定退休年龄,弹性退休,2025延迟退休">
+<link rel="canonical" href="retire.html">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗓️</text></svg>">
+<style>
+  html, body { background-color: #F5F5F7 !important; }
+  #css-safety-banner { color:#fff; background:#DC2626; padding:10px 16px; text-align:center; font-weight:700; display:block; }
+  #css-safety-banner code { background:#7F1D1D; padding:2px 8px; border-radius:4px; }
+</style>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="css-safety-banner" class="css-loaded-ok">⚠️ style.css 加载失败，请检查端口/路径。当前本地：<code>http://localhost:8090/retire.html</code></div>
+
+<!-- ========== 导航栏（7个中文链接 + 🗑清空） ========== -->
+<nav>
+  <a class="logo" href="index.html"><span>🗓️</span> 日期计算器</a>
+  <div class="links">
+    <a href="index.html">首页</a>
+    <a href="between.html">日期间隔</a>
+    <a href="add.html">日期加减</a>
+    <a href="age.html">年龄计算</a>
+    <a href="weekday.html">星期查询</a>
+    <a href="contract.html">合同工期</a>
+    <a href="retire.html" class="active">退休计算</a>
+  </div>
+  <button class="nav-btn" onclick="clearHistory()">🗑 清空</button>
+</nav>
+
+<!-- ========== HERO ========== -->
+<section class="hero">
+  <h1>退休时间计算</h1>
+  <p>基于2025年渐进式延迟退休政策，精准计算你的法定退休年龄与日期</p>
+</section>
+
+<!-- ========== CARD（沿用原clone结构：label + input/select + btn + result） ========== -->
+<div class="card">
+  <label for="birth">出生日期</label>
+  <input type="date" id="birth" onchange="renderLunarBirth()" onkeydown="if(event.key==='Enter')calc()">
+  <small class="lunar" id="lunBirth"></small>
+
+  <label for="category">身份类别</label>
+  <select id="category" onkeydown="if(event.key==='Enter')calc()">
+    <option value="male">男职工（原60岁退休）</option>
+    <option value="female55">女干部（原55岁退休）</option>
+    <option value="female50">女工人（原50岁退休）</option>
+  </select>
+
+  <button class="btn" onclick="calc()">🏁 计算退休时间</button>
+
+  <div class="result" id="res"></div>
+
+  <!-- 政策说明 -->
+  <div class="policy-info">
+    <h3>📋 2025延迟退休政策规则</h3>
+    <table class="policy-table">
+      <thead>
+        <tr><th>人群</th><th>原退休年龄</th><th>目标退休年龄</th><th>延迟节奏</th><th>最大延迟</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>男职工</td><td>60岁</td><td>63岁</td><td>每4个月延迟1个月</td><td>36个月</td></tr>
+        <tr><td>女干部</td><td>55岁</td><td>58岁</td><td>每4个月延迟1个月</td><td>36个月</td></tr>
+        <tr><td>女工人</td><td>50岁</td><td>55岁</td><td>每2个月延迟1个月</td><td>60个月</td></tr>
+      </tbody>
+    </table>
+    <p class="policy-note">💡 弹性退休：达到最低缴费年限后，可自愿提前退休（最多3年，不低于原法定年龄）；或与单位协商延迟退休（最多3年）。</p>
+    <p class="policy-note">📌 政策依据：2024年9月13日全国人大常委会《关于实施渐进式延迟法定退休年龄的决定》，自2025年1月1日起施行。</p>
+  </div>
+
+  <div class="history-card" id="historyBox"></div>
+</div>
+
+<footer>
+  <div>© 日期计算器 · 无广告 · 无统计 · 支持农历与工作日计算</div>
+</footer>
+
+<script src="lunar.js"></script>
+<script src="history.js"></script>
+<script>
+var WDNAMES = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+
+/* ========== 延迟退休配置（来源：terryxc/china-legal-retirement-age-calculator，MIT协议） ========== */
+var CONFIGS = {
+  male:     { startYear: 1965, incrementMonths: 4, maxDelayMonths: 36, formerRetireAge: 60, label: '男职工' },
+  female55: { startYear: 1970, incrementMonths: 4, maxDelayMonths: 36, formerRetireAge: 55, label: '女干部' },
+  female50: { startYear: 1975, incrementMonths: 2, maxDelayMonths: 60, formerRetireAge: 50, label: '女工人' }
+};
+
+/* ========== 核心计算函数（基于GitHub开源算法，MIT协议） ========== */
+function calculateRetirement(year, month, config) {
+  var startYear = config.startYear;
+  var incrementMonths = config.incrementMonths;
+  var maxDelayMonths = config.maxDelayMonths;
+  var formerRetireAge = config.formerRetireAge;
+
+  /* 计算出生月份离起始年的总月份数 */
+  var totalMonths = Math.max(0, (year - startYear) * 12 + (month - 1));
+
+  /* 延迟退休的月份数 */
+  var delayMonths;
+  if (year < startYear) {
+    delayMonths = 0;
+  } else {
+    delayMonths = Math.min(Math.floor(totalMonths / incrementMonths) + 1, maxDelayMonths);
+  }
+
+  /* 总工作月份数 */
+  var workMonths = formerRetireAge * 12 + delayMonths;
+
+  /* 退休时间（退休年月） */
+  var retireDate = new Date(year, month - 1 + workMonths);
+  var retireYear = retireDate.getFullYear();
+  var retireMonth = retireDate.getMonth() + 1;
+
+  /* 退休年龄 = 原退休年龄 + 延迟年 + 延迟月 */
+  var retireAgeYears = formerRetireAge + Math.floor(delayMonths / 12);
+  var retireAgeMonths = delayMonths % 12;
+
+  return {
+    retireYear:      retireYear,
+    retireMonth:     retireMonth,
+    retireAgeYears:  retireAgeYears,
+    retireAgeMonths: retireAgeMonths,
+    delayMonths:     delayMonths,
+    formerRetireAge: formerRetireAge
+  };
+}
+
+/* ========== 农历显示 ========== */
+function renderLunarBirth(){
+  var v = document.getElementById('birth').value;
+  if(!v){ document.getElementById('lunBirth').innerHTML=''; return; }
+  try { document.getElementById('lunBirth').innerHTML = '📜 ' + getLunarFull(new Date(v)); } catch(e){}
+}
+
+/* ========== 格式化 ========== */
+function fmtDate(y, m){
+  return y + '年' + m + '月';
+}
+function fmtAge(y, m){
+  return y + '岁' + (m > 0 ? m + '个月' : '');
+}
+
+/* ========== 主计算 ========== */
+function calc(){
+  var v = document.getElementById('birth').value;
+  if(!v) return;
+  var bd = new Date(v);
+  if(isNaN(bd)) return;
+
+  var birthYear = bd.getFullYear();
+  var birthMonth = bd.getMonth() + 1;
+  var cat = document.getElementById('category').value;
+  var config = CONFIGS[cat];
+
+  var r = calculateRetirement(birthYear, birthMonth, config);
+
+  /* 弹性退休范围 */
+  var earlyRetireAge = r.formerRetireAge; /* 提前退休最低不低于原法定年龄 */
+  var earlyMonths = r.delayMonths >= 36 ? 36 : (r.delayMonths >= 1 ? r.delayMonths : 0);
+  /* 弹性提前：最多提前3年（36个月），但不低于原退休年龄 */
+  var canEarlyMonths = Math.min(36, r.delayMonths);
+  var earlyAgeY = r.retireAgeYears - Math.floor(canEarlyMonths / 12);
+  var earlyAgeM = r.retireAgeMonths - (canEarlyMonths % 12);
+  if(earlyAgeM < 0){ earlyAgeY--; earlyAgeM += 12; }
+  /* 弹性延迟：最多延迟3年（36个月） */
+  var lateMonths = 36;
+  var lateAgeY = r.retireAgeYears + Math.floor(lateMonths / 12);
+  var lateAgeM = r.retireAgeMonths + (lateMonths % 12);
+  if(lateAgeM >= 12){ lateAgeY++; lateAgeM -= 12; }
+
+  /* 距退休还有多少天 */
+  var now = new Date();
+  var retireDate = new Date(r.retireYear, r.retireMonth - 1, 1);
+  var daysLeft = Math.ceil((retireDate - now) / 86400000);
+  var isRetired = daysLeft <= 0;
+
+  /* 农历退休日期 */
+  var lunarTxt = '';
+  try { lunarTxt = getLunarFull(retireDate); } catch(e){}
+
+  /* 退休那天星期几 */
+  var wd = WDNAMES[retireDate.getDay()];
+
+  /* 组装结果 */
+  var html = '<div class="big">';
+  if(isRetired){
+    html += '🎉 已到退休年龄！';
+  } else {
+    html += '退休年龄：' + fmtAge(r.retireAgeYears, r.retireAgeMonths);
+  }
+  html += '</div>';
+
+  html += '<div class="detail">';
+  html += '📅 法定退休日期：<strong>' + fmtDate(r.retireYear, r.retireMonth) + '</strong>（' + wd + '）<br>';
+  if(lunarTxt) html += '📜 农历退休日期：' + lunarTxt + '<br>';
+  html += '⏳ 延迟月数：<strong>' + r.delayMonths + ' 个月</strong>（原' + r.formerRetireAge + '岁 → 现' + fmtAge(r.retireAgeYears, r.retireAgeMonths) + '）<br>';
+
+  if(isRetired){
+    html += '✅ 已退休' + Math.abs(daysLeft) + ' 天<br>';
+  } else {
+    var yearsLeft = Math.floor(daysLeft / 365);
+    var remainDays = daysLeft % 365;
+    html += '⏰ 距退休还有：<strong>' + daysLeft.toLocaleString() + ' 天</strong>（约' + yearsLeft + '年' + remainDays + '天）<br>';
+  }
+
+  /* 弹性退休范围 */
+  html += '<br>📊 弹性退休范围：<br>';
+  html += '&nbsp;&nbsp;🔹 弹性提前：最早' + fmtAge(earlyAgeY, earlyAgeM) + '（可提前' + canEarlyMonths + '个月）<br>';
+  html += '&nbsp;&nbsp;🔸 弹性延迟：最晚' + fmtAge(lateAgeY, lateAgeM) + '（可延迟' + lateMonths + '个月）<br>';
+  html += '</div>';
+
+  document.getElementById('res').innerHTML = html;
+
+  /* 保存历史 */
+  var title = CONFIGS[cat].label + ' · ' + birthYear + '年' + birthMonth + '月出生';
+  var result = fmtAge(r.retireAgeYears, r.retireAgeMonths) + '退休 · ' + fmtDate(r.retireYear, r.retireMonth);
+  saveHistory('retire', title, result);
+  renderHistory('retire');
+}
+
+/* ========== 初始化 ========== */
+document.addEventListener('DOMContentLoaded', function(){
+  /* 默认填1985年1月1日 */
+  document.getElementById('birth').value = '1985-01-01';
+  renderLunarBirth();
+  renderHistory('retire');
+});
+</script>
+</body>
+</html>

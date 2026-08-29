@@ -501,3 +501,43 @@ footer {
 .btn.mode-btn { flex: 1; margin: 0; font-size: .98rem; padding: 12px 16px; }
 .btn.mode-btn.active { background: var(--blue); }
 .btn.mode-btn:not(.active) { background: var(--blue-light); opacity: .85; }
+
+/* ================== 退休计算：政策说明表格 ================== */
+.policy-info {
+  margin-top: 28px;
+  padding: 24px;
+  background: var(--blue-soft);
+  border-radius: var(--radius-lg);
+}
+.policy-info h3 {
+  color: var(--blue-dark);
+  font-size: 1.1rem;
+  margin-bottom: 14px;
+}
+.policy-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .9rem;
+}
+.policy-table thead th {
+  background: var(--blue);
+  color: #fff;
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 600;
+}
+.policy-table thead th:first-child { border-radius: var(--radius) 0 0 0; }
+.policy-table thead th:last-child { border-radius: 0 var(--radius) 0 0; }
+.policy-table tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(37,99,235,.1);
+  color: var(--text);
+}
+.policy-table tbody tr:nth-child(even) { background: rgba(59,130,246,.04); }
+.policy-table tbody tr:last-child td { border-bottom: none; }
+.policy-note {
+  margin-top: 10px;
+  font-size: .85rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
