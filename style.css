@@ -648,3 +648,343 @@ footer {
   color: #22C55E;
   background: #F0FDF4;
 }
+
+/* ============================================================
+   📱 手机版样式（屏幕宽度 <768px 自动生效）
+   ============================================================
+   设计思路：
+   1. 顶部导航栏简化：只显示 logo，隐藏链接（用底部 Tab 代替）
+   2. 卡片全宽贴边，去掉大圆角大阴影（App 风格）
+   3. .row 左右两列 → 上下堆叠
+   4. 底部固定 Tab 栏：5个常用入口，毛玻璃效果
+   5. 按钮和输入框增大触控区域（最小44px高度）
+   6. 安全区域适配（iPhone底部Home条 / 安卓导航栏）
+   7. 不改任何 PC 版结构，纯 @media 响应式叠加
+   ============================================================ */
+
+@media (max-width: 768px) {
+
+  /* ---------- 全局 ---------- */
+  body {
+    font-size: 15px;
+    padding-bottom: 64px;  /* 给底部Tab栏留空间 */
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* ---------- 顶部导航栏简化 ---------- */
+  nav {
+    min-height: 52px;
+    padding: 0 16px;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  /* 隐藏中间链接（手机用底部Tab导航） */
+  nav .links {
+    display: none;
+  }
+  /* 隐藏右侧清空按钮（手机空间小，放卡片内即可） */
+  nav .nav-btn {
+    display: none;
+  }
+  nav .logo {
+    font-size: 1.15rem;
+  }
+  nav .logo span {
+    font-size: 1.3rem;
+  }
+
+  /* ---------- HERO 区简化 ---------- */
+  .hero {
+    padding: 28px 16px 20px;
+  }
+  .hero h1 {
+    font-size: 1.6rem;
+  }
+  .hero p {
+    font-size: .9rem;
+    padding: 0 8px;
+  }
+
+  /* ---------- 卡片：全宽贴边，App风格 ---------- */
+  .card {
+    max-width: 100%;
+    margin: 0 0 16px;
+    padding: 20px 16px;
+    border-radius: 0;
+    box-shadow: none;
+    border-bottom: 1px solid var(--separator);
+  }
+
+  /* ---------- ROW：左右两列 → 上下堆叠 ---------- */
+  .card .row {
+    flex-direction: column;
+    gap: 0;
+  }
+  .card .row > * {
+    min-width: 100%;
+  }
+
+  /* ---------- 输入框：增大触控区域 ---------- */
+  .card input[type="date"],
+  .card input[type="number"],
+  .card input[type="datetime-local"],
+  .card input[type="time"],
+  .card select {
+    padding: 14px 16px;
+    font-size: 16px;  /* 16px防止iOS自动缩放 */
+    border-radius: 10px;
+  }
+
+  .card label {
+    font-size: .92rem;
+    margin: 16px 0 6px;
+  }
+
+  /* 农历小字 */
+  .card .lunar {
+    font-size: .8rem;
+    margin-top: 4px;
+  }
+
+  /* ---------- 选项区 ---------- */
+  .card .options {
+    margin-top: 16px;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+  .card .options .chk {
+    font-size: .88rem;
+  }
+
+  /* ---------- 加减行 ---------- */
+  .card .op-row {
+    padding: 8px 0;
+    gap: 10px;
+  }
+  .card .op-row > label {
+    width: 40px;
+    min-width: 40px;
+    font-size: .95rem;
+  }
+  .card .op-row .op-controls .op {
+    width: 44px;
+    height: 44px;
+    font-size: 1.3rem;
+  }
+  .card .op-row .op-controls input[type="number"] {
+    width: 70px;
+    font-size: 1rem;
+    padding: 8px 0;
+  }
+
+  /* ---------- 大按钮 ---------- */
+  .btn {
+    padding: 14px 24px;
+    font-size: 1rem;
+    border-radius: 10px;
+    margin-top: 18px;
+  }
+
+  /* ---------- 结果区 ---------- */
+  .result {
+    margin-top: 20px;
+    border-radius: 12px;
+  }
+  .result .big {
+    font-size: 1.6rem;
+    padding: 12px 16px 4px;
+  }
+  .result .detail {
+    padding: 0 16px 12px;
+    font-size: .88rem;
+    line-height: 1.7;
+  }
+  .result .result-row {
+    padding: 10px 16px;
+  }
+  .result .result-row .r-label {
+    font-size: .9rem;
+  }
+  .result .result-row .r-value {
+    font-size: 1.1rem;
+  }
+  .result .result-row.main .r-value {
+    font-size: 1.5rem;
+  }
+
+  /* ---------- 历史记录 ---------- */
+  .history-card {
+    margin-top: 16px;
+    border-radius: 12px;
+  }
+  .history-card .h-title {
+    padding: 12px 16px;
+    font-size: .92rem;
+  }
+  .history-list li {
+    padding: 10px 16px;
+  }
+  .history-list li .h-item-title {
+    font-size: .9rem;
+  }
+  .history-list li .h-item-result {
+    font-size: .82rem;
+  }
+  .history-list li .h-item-time {
+    font-size: .72rem;
+  }
+
+  /* ---------- 首页工具卡片网格 ---------- */
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 0 12px;
+    margin: 0 0 24px;
+  }
+  .grid .tool-card {
+    padding: 20px 18px;
+    border-radius: 14px;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+  }
+  .grid .tool-card .icon {
+    font-size: 1.8rem;
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+  .grid .tool-card h3 {
+    font-size: 1.05rem;
+    margin-bottom: 2px;
+  }
+  .grid .tool-card p {
+    display: none;  /* 手机版隐藏描述，节省空间 */
+  }
+  .grid .tool-card .goto,
+  .grid .tool-card .btn {
+    display: none;  /* 手机版不需要按钮，整个卡片可点 */
+  }
+
+  /* ---------- 快捷日期按钮 ---------- */
+  .quick-dates button {
+    padding: 8px 12px;
+    font-size: .82rem;
+  }
+
+  /* ---------- 复制按钮 ---------- */
+  .copy-btn {
+    padding: 10px 16px;
+    font-size: .85rem;
+  }
+
+  /* ---------- 合同工期模式按钮 ---------- */
+  .btn.mode-btn {
+    padding: 10px 12px;
+    font-size: .9rem;
+  }
+
+  /* ---------- 退休政策表格 ---------- */
+  .policy-info {
+    margin-top: 20px;
+    padding: 16px;
+  }
+  .policy-table {
+    font-size: .82rem;
+  }
+  .policy-table thead th,
+  .policy-table tbody td {
+    padding: 8px 8px;
+  }
+
+  /* ---------- FAQ 区 ---------- */
+  .faq-section {
+    margin: 20px 12px;
+    padding: 20px 16px;
+  }
+  .faq-section h2 {
+    font-size: 1.2rem;
+  }
+  .faq-section .guide h4 {
+    font-size: .92rem;
+  }
+
+  /* ---------- Footer ---------- */
+  footer {
+    padding: 20px 16px;
+    font-size: .8rem;
+  }
+
+  /* ---------- 底部 Tab 栏（手机版核心导航） ---------- */
+  .mobile-tabbar {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 56px;
+    height: calc(56px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--separator);
+    z-index: 200;
+    justify-content: space-around;
+    align-items: stretch;
+  }
+  .mobile-tabbar a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    flex: 1;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: .68rem;
+    font-weight: 500;
+    transition: color .15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mobile-tabbar a .tab-icon {
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+  .mobile-tabbar a.active {
+    color: var(--blue);
+  }
+
+  /* ---------- 退休/个税等特殊页面适配 ---------- */
+  .policy-info h3 {
+    font-size: 1rem;
+  }
+  .policy-note {
+    font-size: .8rem;
+  }
+
+  /* ---------- select 下拉框 ---------- */
+  .card select {
+    padding: 14px 12px;
+    font-size: 16px;
+  }
+}
+
+/* ---------- 平板过渡（768-1024px） ---------- */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .card {
+    max-width: 90%;
+  }
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hero {
+    padding: 40px 24px 30px;
+  }
+}
+
+/* ---------- 底部Tab栏：PC版隐藏 ---------- */
+.mobile-tabbar {
+  display: none;
+}
