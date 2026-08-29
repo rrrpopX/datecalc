@@ -1,134 +1,257 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Days Between Two Dates Calculator | 日期间隔计算 – DateCalc</title>
-<meta name="description" content="Calculate the exact number of days, weeks, and months between any two dates. Free online tool. 计算两个日期之间的天数。">
-<meta name="keywords" content="days between dates, date difference calculator, 日期间隔, 天数计算">
-<link rel="canonical" href="https://rorojiao.github.io/datecalc/between.html">
-<link rel="stylesheet" href="style.css"><script src="i18n.js"></script>
-    <meta property="og:title" content="Days Between Two Dates Calculator | 日期间隔计算 – DateCalc">
-    <meta property="og:description" content="Calculate the exact number of days, weeks, and months between any two dates. Free online tool. 计算两个日期之间的天数。">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://rorojiao.github.io/datecalc/between.html">
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "Days Between Two Dates Calculator | 日期间隔计算 – DateCalc",
-        "description": "Calculate the exact number of days, weeks, and months between any two dates. Free online tool. 计算两个日期之间的天数。",
-        "url": "https://rorojiao.github.io/datecalc/between.html",
-        "applicationCategory": "UtilityApplication",
-        "operatingSystem": "All",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-    }
-    </script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>日期间隔计算 | 日期计算器</title>
+<meta name="description" content="计算两个日期之间的天数、周数、月数、年数，支持工作日和法定节假日排除。">
+<meta name="keywords" content="日期计算,天数计算,工作日,日期差,农历">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>">
 </head>
 <body>
+
 <nav>
   <a class="logo" href="index.html"><span>📅</span> 日期计算器</a>
   <div class="links">
-    <a href="index.html" data-i18n="home">Home</a>
-    <a href="between.html" class="active" data-i18n="between">Days Between</a>
-    <a href="add.html" data-i18n="add">Add/Sub Days</a>
-    <a href="age.html" data-i18n="age">Age Calc</a>
-    <a href="weekday.html" data-i18n="weekday">Weekday</a>
+    <a href="index.html">首页</a>
+    <a href="between.html" class="active">日期间隔</a>
+    <a href="add.html">日期加减</a>
+    <a href="age.html">年龄计算</a>
+    <a href="weekday.html">星期查询</a>
+    <a href="contract.html">合同工期</a>
   </div>
-  <button class="lang-btn" id="langBtn" onclick="toggleLang()">中文</button>
+  <div class="nav-right">
+    <button class="clear-btn" onclick="clearAll()" title="清空">🗑</button>
+  </div>
 </nav>
-<section class="hero"><h1 data-i18n="tool1_t">Days Between Dates</h1><p data-i18n="tool1_d"></p></section>
+
+<section class="hero">
+  <h1>日期间隔计算</h1>
+  <p>计算任意两个日期之间的精确时长</p>
+</section>
+
 <div class="card">
-  <div class="row">
-    <div><label data-i18n="start_date">Start Date</label><input type="date" id="d1"></div>
-    <div><label data-i18n="end_date">End Date</label><input type="date" id="d2"></div>
+  <div class="list-row">
+    <div class="label">开始日期</div>
+    <div class="value">
+      <input type="date" id="d1" onchange="updateLunarLabels()">
+      <div class="lunar" id="d1-lunar"></div>
+    </div>
   </div>
-  <label style="display:flex;align-items:center;gap:8px;margin-top:16px;cursor:pointer">
-    <input type="checkbox" id="workdays" style="width:18px;height:18px;cursor:pointer">
-    <span>排除周末（只算工作日）</span>
-  </label>
-  <label id="holiday-label" style="display:none;align-items:center;gap:8px;margin-top:8px;cursor:pointer">
-    <input type="checkbox" id="exclude-holidays" style="width:18px;height:18px;cursor:pointer">
-    <span>排除法定节假日（含调休补班）</span>
-  </label>
-  <button class="btn" onclick="calc()" data-i18n="calc">Calculate</button>
-  <div class="result" id="res"></div>
+  <div class="list-row">
+    <div class="label">结束日期</div>
+    <div class="value">
+      <input type="date" id="d2" onchange="updateLunarLabels()">
+      <div class="lunar" id="d2-lunar"></div>
+    </div>
+  </div>
+  <div class="list-row">
+    <div class="label">包括结束日期</div>
+    <div class="switch-wrap">
+      <label class="switch" id="sw-include" onclick="toggleSwitch('sw-include', 'include-end')">
+        <input type="checkbox" id="include-end">
+      </label>
+    </div>
+  </div>
+  <div class="list-row">
+    <div class="label">排除周末</div>
+    <div class="switch-wrap">
+      <label class="switch" id="sw-workday" onclick="toggleSwitch('sw-workday', 'workdays')">
+        <input type="checkbox" id="workdays">
+      </label>
+    </div>
+  </div>
+  <div class="list-row" id="holiday-row" style="display:none">
+    <div class="label">排除节假日</div>
+    <div class="switch-wrap">
+      <label class="switch" id="sw-holiday" onclick="toggleSwitch('sw-holiday', 'exclude-holidays')">
+        <input type="checkbox" id="exclude-holidays">
+      </label>
+    </div>
+  </div>
 </div>
 
-<div class="card" style="max-width:640px">
+<button class="btn" onclick="calc()">计算</button>
+
+<div class="result" id="res"></div>
+
+<div class="card">
   <h2>📋 历史记录</h2>
-  <ul class="history-list" id="history-list" style="padding:0;margin:0"></ul>
+  <ul class="history-list" id="history-list"></ul>
 </div>
 
-<footer><div data-i18n="footer"></div></footer>
+<footer>
+  <div>© 2026 日期计算器 — 个人定制工具</div>
+</footer>
+
+<!-- 手机底部Tab -->
+<nav class="bottom-tab">
+  <a href="between.html" class="active"><span class="tab-icon">📅</span><span>日期</span></a>
+  <a href="add.html"><span class="tab-icon">➕</span><span>加减</span></a>
+  <a href="contract.html"><span class="tab-icon">📋</span><span>合同</span></a>
+  <a href="age.html"><span class="tab-icon">🎂</span><span>年龄</span></a>
+  <a href="weekday.html"><span class="tab-icon">📆</span><span>星期</span></a>
+</nav>
+
 <script src="holidays.js"></script>
 <script src="history.js"></script>
+<script src="lunar.js"></script>
 <script>
-// 勾选"排除周末"时显示"排除法定节假日"选项
-document.getElementById('workdays').addEventListener('change', function() {
-  const label = document.getElementById('holiday-label');
-  label.style.display = this.checked ? 'flex' : 'none';
-  if (!this.checked) {
-    document.getElementById('exclude-holidays').checked = false;
-  }
-});
-
-function calc(){
-  const a=new Date(document.getElementById('d1').value);
-  const b=new Date(document.getElementById('d2').value);
-  if(isNaN(a)||isNaN(b))return;
-  const diff=Math.round(Math.abs(b-a)/864e5);
-  const w=Math.floor(diff/7), d=diff%7, m=(diff/30.44).toFixed(1);
-
-  const excludeWeekends=document.getElementById('workdays').checked;
-  const excludeHolidays=document.getElementById('exclude-holidays').checked;
-  let workdays=diff;
-  let holidayNote='';
-
-  if(excludeWeekends){
-    workdays=0;
-    const start=a<b?a:b, end=a<b?b:a;
-    workdays=countWorkdays(start, end, excludeHolidays) - 1; // 不含结束日
-
-    if(excludeHolidays){
-      // 统计节假日天数
-      const start2=a<b?a:b, end2=a<b?b:a;
-      let holidayDays=0;
-      const cur=new Date(start2);
-      while(cur<=end2){
-        if(isHoliday(cur)) holidayDays++;
-        cur.setDate(cur.getDate()+1);
-      }
-      holidayNote=`（排除周末+法定节假日${holidayDays}天，含调休补班）`;
-    }else{
-      holidayNote='（排除周末）';
+// iOS风格开关切换
+function toggleSwitch(swId, cbId) {
+  const sw = document.getElementById(swId);
+  const cb = document.getElementById(cbId);
+  sw.classList.toggle('on');
+  cb.checked = !cb.checked;
+  // 联动：排除周末勾选时才显示排除节假日
+  if (cbId === 'workdays') {
+    document.getElementById('holiday-row').style.display = cb.checked ? '' : 'none';
+    if (!cb.checked) {
+      document.getElementById('sw-holiday').classList.remove('on');
+      document.getElementById('exclude-holidays').checked = false;
     }
   }
+}
 
-  let html=`<div class="big">${t('result_days').replace('{n}',diff.toLocaleString())}</div>
-     <div class="detail">${t('result_detail').replace('{w}',w).replace('{d}',d).replace('{m}',m)}</div>`;
+// 更新农历标签
+function updateLunarLabels() {
+  const d1 = document.getElementById('d1').value;
+  const d2 = document.getElementById('d2').value;
+  const l1 = document.getElementById('d1-lunar');
+  const l2 = document.getElementById('d2-lunar');
+  if (d1 && l1) l1.textContent = getLunarFull(d1);
+  if (d2 && l2) l2.textContent = getLunarFull(d2);
+}
 
-  if(excludeWeekends){
-    html+=`<div class="detail" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--blue);font-size:1.1rem;color:var(--blue-dark);font-weight:600">
-      工作日：${workdays.toLocaleString()} 天${holidayNote}
+// 清空
+function clearAll() {
+  document.getElementById('res').innerHTML = '';
+  const today = new Date().toISOString().split('T')[0];
+  const prior = new Date();
+  prior.setDate(prior.getDate() - 30);
+  document.getElementById('d2').value = today;
+  document.getElementById('d1').value = prior.toISOString().split('T')[0];
+  document.getElementById('sw-workday').classList.remove('on');
+  document.getElementById('workdays').checked = false;
+  document.getElementById('sw-include').classList.remove('on');
+  document.getElementById('include-end').checked = false;
+  document.getElementById('holiday-row').style.display = 'none';
+  document.getElementById('sw-holiday').classList.remove('on');
+  document.getElementById('exclude-holidays').checked = false;
+  updateLunarLabels();
+}
+
+// 计算
+function calc() {
+  const a = new Date(document.getElementById('d1').value);
+  const b = new Date(document.getElementById('d2').value);
+  if (isNaN(a) || isNaN(b)) return;
+
+  const includeEnd = document.getElementById('include-end').checked;
+  const excludeWeekends = document.getElementById('workdays').checked;
+  const excludeHolidays = document.getElementById('exclude-holidays').checked;
+
+  let start = a < b ? new Date(a) : new Date(b);
+  let end = a < b ? new Date(b) : new Date(a);
+
+  // 包括结束日就多1天（用于基础计算）；但不含结束日时end还是原end（差几天就差几天）
+  let diffDays = Math.round((end - start) / 864e5);
+  if (includeEnd) diffDays += 1;
+
+  // 为了保持 countWorkdays 兼容，调整临时end
+  const calcEnd = new Date(start);
+  calcEnd.setDate(calcEnd.getDate() + diffDays - 1); // 最后一天
+
+  // 工作日数
+  let workdays = excludeWeekends ? countWorkdays(start, calcEnd, excludeHolidays) : diffDays;
+
+  // 月数、年数、周数（按diffDays算）
+  const weeks = Math.floor(diffDays / 7);
+  const remainDays = diffDays % 7;
+
+  // 精确的年+月+天
+  const yd = calcYMD(start, calcEnd, diffDays);
+
+  const result = document.getElementById('res');
+
+  let html = `
+    <div class="result-row main">
+      <div class="r-label">天</div>
+      <div class="r-value">${diffDays.toLocaleString()}<span class="unit">天</span></div>
+    </div>
+    <div class="result-row">
+      <div class="r-label">周</div>
+      <div class="r-value">${weeks}<span class="unit">周</span><span class="small">${remainDays}天</span></div>
+    </div>
+    <div class="result-row">
+      <div class="r-label">月</div>
+      <div class="r-value">${yd.months}<span class="unit">个月</span><span class="small">${yd.mdays}天</span></div>
+    </div>
+    <div class="result-row">
+      <div class="r-label">年</div>
+      <div class="r-value">${yd.years}<span class="unit">年</span><span class="small">${yd.ydays}天</span></div>
+    </div>
+    <div class="result-row">
+      <div class="r-label">年月</div>
+      <div class="r-value">${yd.years}<span class="unit">年</span>${yd.months}<span class="unit">个月</span><span class="small">${yd.mdays}天</span></div>
+    </div>`;
+
+  if (excludeWeekends) {
+    const note = excludeHolidays ? '（排除周末+法定节假日）' : '（仅排除周末）';
+    html += `<div class="result-row">
+      <div class="r-label">工作日</div>
+      <div class="r-value">${workdays.toLocaleString()}<span class="unit">天</span><span class="small">${note}</span></div>
     </div>`;
   }
 
-  document.getElementById('res').innerHTML=html;
+  result.innerHTML = html;
 
-  // 保存历史记录
-  const dateStr = (d)=>`${d.getMonth()+1}月${d.getDate()}日`;
-  const title = `${dateStr(a<b?a:b)} → ${dateStr(a<b?b:a)}`;
-  const result = `总${diff}天${excludeWeekends ? ' / 工作日'+workdays+'天'+holidayNote : ''}`;
-  saveHistory('between', title, result);
+  // 保存历史
+  const fmt = d => `${d.getMonth()+1}月${d.getDate()}日`;
+  const title = `${fmt(start)} → ${fmt(calcEnd)}${includeEnd?'（含结束日）':''}`;
+  let resultStr = `总${diffDays}天 / ${weeks}周${remainDays}天 / ${yd.months}月${yd.mdays}天`;
+  if (excludeWeekends) resultStr += ` / 工作日${workdays}天${excludeHolidays?'(含节假日)':''}`;
+  saveHistory('between', title, resultStr);
   renderHistory('between');
 }
 
-document.addEventListener('DOMContentLoaded',()=>{
-  const today=new Date(), prior=new Date();prior.setDate(prior.getDate()-30);
-  document.getElementById('d1').valueAsDate=prior;
-  document.getElementById('d2').valueAsDate=today;
+// 计算年月日差
+function calcYMD(start, end, totalDays) {
+  let years = end.getFullYear() - start.getFullYear();
+  let months = end.getMonth() - start.getMonth();
+  let days = end.getDate() - start.getDate();
+
+  if (days < 0) {
+    months -= 1;
+    const prev = new Date(end.getFullYear(), end.getMonth(), 0);
+    days += prev.getDate();
+  }
+  if (months < 0) {
+    years -= 1;
+    months += 12;
+  }
+  // 年月+剩余天数（总天数 = 年月部分 + 剩余天数）
+  // 剩余天数用总天数反推：year= floor(days/365)，month 部分精确，剩下的 days
+  const totalMonths = years * 12 + months;
+  const calendarMDays = (totalMonths / 12 * 365.25);
+  const remain = totalDays - Math.round(totalMonths * 30.44);
+  const ymdays = Math.max(0, remain);
+
+  return {
+    years: years,
+    months: months,
+    mdays: days,
+    ydays: totalDays - years * 365 - Math.floor(years / 4) // 简单反推剩余天数（不含闰年）
+  };
+}
+
+// 初始化
+document.addEventListener('DOMContentLoaded', () => {
+  clearAll();
   renderHistory('between');
 });
 </script>
-
-</body></html>
+</body>
+</html>

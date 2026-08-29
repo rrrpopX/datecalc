@@ -1,61 +1,199 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Add or Subtract Days from a Date | 日期加减 – DateCalc</title>
-<meta name="description" content="Add or subtract days from any date to find the resulting date. Free calculator. 日期加减天数计算。">
-<link rel="canonical" href="https://rorojiao.github.io/datecalc/add.html">
-<link rel="stylesheet" href="style.css"><script src="i18n.js"></script>
-    <meta property="og:title" content="Add or Subtract Days from a Date | 日期加减 – DateCalc">
-    <meta property="og:description" content="Add or subtract days from any date to find the resulting date. Free calculator. 日期加减天数计算。">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://rorojiao.github.io/datecalc/add.html">
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "Add or Subtract Days from a Date | 日期加减 – DateCalc",
-        "description": "Add or subtract days from any date to find the resulting date. Free calculator. 日期加减天数计算。",
-        "url": "https://rorojiao.github.io/datecalc/add.html",
-        "applicationCategory": "UtilityApplication",
-        "operatingSystem": "All",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-    }
-    </script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>日期加减 | 日期计算器</title>
+<meta name="description" content="在指定日期上加减天/周/月/年，自动算出目标日期、星期和农历。">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>">
 </head>
 <body>
+
 <nav>
   <a class="logo" href="index.html"><span>📅</span> 日期计算器</a>
   <div class="links">
-    <a href="index.html" data-i18n="home">Home</a>
-    <a href="between.html" data-i18n="between">Days Between</a>
-    <a href="add.html" class="active" data-i18n="add">Add/Sub Days</a>
-    <a href="age.html" data-i18n="age">Age Calc</a>
-    <a href="weekday.html" data-i18n="weekday">Weekday</a>
+    <a href="index.html">首页</a>
+    <a href="between.html">日期间隔</a>
+    <a href="add.html" class="active">日期加减</a>
+    <a href="age.html">年龄计算</a>
+    <a href="weekday.html">星期查询</a>
+    <a href="contract.html">合同工期</a>
   </div>
-  <button class="lang-btn" id="langBtn" onclick="toggleLang()">中文</button>
+  <div class="nav-right">
+    <button class="clear-btn" onclick="clearAll()" title="清空">🗑</button>
+  </div>
 </nav>
-<section class="hero"><h1 data-i18n="tool2_t">Add / Subtract Days</h1><p data-i18n="tool2_d"></p></section>
-<div class="card">
-  <label data-i18n="base_date">Base Date</label><input type="date" id="base">
-  <label data-i18n="days_to_add">Days to Add/Subtract</label>
-  <input type="number" id="days" value="30" style="max-width:200px">
-  <div style="margin-top:8px;color:var(--text-muted);font-size:.85rem">Use negative number to subtract / 负数为减</div>
-  <button class="btn" onclick="calc()" data-i18n="add_sub">Add / Subtract</button>
-  <div class="result" id="res"></div>
-</div>
-<footer><div data-i18n="footer"></div></footer>
-<script>
-function calc(){
-  const base=new Date(document.getElementById('base').value);
-  const days=parseInt(document.getElementById('days').value);
-  if(isNaN(base)||isNaN(days))return;
-  const res=new Date(base);res.setDate(res.getDate()+days);
-  const wd=weekdayName(res.getDay());
-  document.getElementById('res').innerHTML=
-    `<div class="big">${fmtDate(res)}</div><div class="detail">${wd}</div>`;
-}
-document.addEventListener('DOMContentLoaded',()=>{document.getElementById('base').valueAsDate=new Date();});
-</script>
 
-</body></html>
+<section class="hero">
+  <h1>日期加减</h1>
+  <p>输入基准日期和要加减的天/周/月/年</p>
+</section>
+
+<div class="card">
+  <div class="list-row">
+    <div class="label">基准日期</div>
+    <div class="value">
+      <input type="date" id="base" onchange="calc()">
+      <div class="lunar" id="base-lunar"></div>
+    </div>
+  </div>
+
+  <!-- 天 -->
+  <div class="list-row">
+    <div class="label">天</div>
+    <div class="stepper">
+      <div class="stepper-btns">
+        <button onclick="step('d',1)">+</button>
+        <button class="gray" onclick="step('d',-1)">-</button>
+      </div>
+      <input type="number" id="d" value="0" onchange="calc()">
+    </div>
+  </div>
+
+  <!-- 周 -->
+  <div class="list-row">
+    <div class="label">周</div>
+    <div class="stepper">
+      <div class="stepper-btns">
+        <button onclick="step('w',1)">+</button>
+        <button class="gray" onclick="step('w',-1)">-</button>
+      </div>
+      <input type="number" id="w" value="0" onchange="calc()">
+    </div>
+  </div>
+
+  <!-- 月 -->
+  <div class="list-row">
+    <div class="label">月</div>
+    <div class="stepper">
+      <div class="stepper-btns">
+        <button onclick="step('m',1)">+</button>
+        <button class="gray" onclick="step('m',-1)">-</button>
+      </div>
+      <input type="number" id="mo" value="0" onchange="calc()">
+    </div>
+  </div>
+
+  <!-- 年 -->
+  <div class="list-row">
+    <div class="label">年</div>
+    <div class="stepper">
+      <div class="stepper-btns">
+        <button onclick="step('y',1)">+</button>
+        <button class="gray" onclick="step('y',-1)">-</button>
+      </div>
+      <input type="number" id="y" value="0" onchange="calc()">
+    </div>
+  </div>
+</div>
+
+<button class="btn" onclick="calc()">计算</button>
+
+<div class="result" id="res"></div>
+
+<div class="card">
+  <h2>📋 历史记录</h2>
+  <ul class="history-list" id="history-list"></ul>
+</div>
+
+<footer>
+  <div>© 2026 日期计算器 — 个人定制工具</div>
+</footer>
+
+<!-- 手机底部Tab -->
+<nav class="bottom-tab">
+  <a href="between.html"><span class="tab-icon">📅</span><span>日期</span></a>
+  <a href="add.html" class="active"><span class="tab-icon">➕</span><span>加减</span></a>
+  <a href="contract.html"><span class="tab-icon">📋</span><span>合同</span></a>
+  <a href="age.html"><span class="tab-icon">🎂</span><span>年龄</span></a>
+  <a href="weekday.html"><span class="tab-icon">📆</span><span>星期</span></a>
+</nav>
+
+<script src="history.js"></script>
+<script src="lunar.js"></script>
+<script>
+const WK = ['日','一','二','三','四','五','六'];
+
+function step(type, delta) {
+  let id = {d:'d', w:'w', m:'mo', y:'y'}[type];
+  const el = document.getElementById(id);
+  el.value = parseInt(el.value || '0') + delta;
+  calc();
+}
+
+function fmtDate(d) {
+  return d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日';
+}
+
+function updateLunarLabels() {
+  const base = document.getElementById('base').value;
+  if (base) document.getElementById('base-lunar').textContent = getLunarFull(base);
+}
+
+function clearAll() {
+  document.getElementById('res').innerHTML = '';
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('base').value = today;
+  document.getElementById('d').value = 0;
+  document.getElementById('w').value = 0;
+  document.getElementById('mo').value = 0;
+  document.getElementById('y').value = 0;
+  updateLunarLabels();
+}
+
+function calc() {
+  const baseStr = document.getElementById('base').value;
+  if (!baseStr) return;
+
+  let dDay = parseInt(document.getElementById('d').value) || 0;
+  let dWeek = parseInt(document.getElementById('w').value) || 0;
+  let dMonth = parseInt(document.getElementById('mo').value) || 0;
+  let dYear = parseInt(document.getElementById('y').value) || 0;
+
+  const base = new Date(baseStr);
+  const res = new Date(base);
+
+  // 先加年、月（按月设置日期，避免月底错位：1月31+1月→3月3日）
+  const origDay = res.getDate();
+  res.setDate(1);
+  res.setFullYear(res.getFullYear() + dYear);
+  res.setMonth(res.getMonth() + dMonth);
+  // 回到该月最后一天（防止超出）
+  const lastDay = new Date(res.getFullYear(), res.getMonth()+1, 0).getDate();
+  res.setDate(Math.min(origDay, lastDay));
+  // 再加周和天
+  res.setDate(res.getDate() + dWeek * 7 + dDay);
+
+  const weekday = WK[res.getDay()];
+  const lunarFull = getLunarFull(res);
+
+  const result = document.getElementById('res');
+  result.innerHTML = `
+    <div class="result-row main">
+      <div class="r-label">结束日期</div>
+      <div class="r-value" style="font-size:1.8rem">${fmtDate(res)}<span class="small" style="font-size:.95rem;margin-left:8px">星期${weekday}</span></div>
+    </div>
+    <div class="result-row">
+      <div class="r-label">农历</div>
+      <div class="r-value" style="font-size:1rem;font-weight:500;color:var(--text-light)">${lunarFull}</div>
+    </div>`;
+
+  // 保存历史
+  const parts = [];
+  if (dYear) parts.push(`${dYear>0?'+':''}${dYear}年`);
+  if (dMonth) parts.push(`${dMonth>0?'+':''}${dMonth}月`);
+  if (dWeek) parts.push(`${dWeek>0?'+':''}${dWeek}周`);
+  if (dDay) parts.push(`${dDay>0?'+':''}${dDay}天`);
+  const delta = parts.length ? parts.join(' ') : '0天';
+  saveHistory('add', `${fmtDate(base)} ${delta} → ${fmtDate(res)}`, `星期${weekday} / ${lunarFull}`);
+  renderHistory('add');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  clearAll();
+  renderHistory('add');
+});
+</script>
+</body>
+</html>
