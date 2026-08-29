@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN" bgcolor="#F5F5F7">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>个税计算器 – 日期计算器</title>
+<meta name="description" content="输入月薪，计算个人所得税、五险一金和到手工资。2025年最新税率和社保基数。">
+<meta name="keywords" content="个税计算器,五险一金,到手工资,个人所得税,社保计算">
+<link rel="canonical" href="tax.html">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗓️</text></svg>">
+<style>
+  html, body { background-color: #F5F5F7 !important; }
+  #css-safety-banner { color:#fff; background:#DC2626; padding:10px 16px; text-align:center; font-weight:700; display:block; }
+  #css-safety-banner code { background:#7F1D1D; padding:2px 8px; border-radius:4px; }
+</style>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="css-safety-banner" class="css-loaded-ok">⚠️ style.css 加载失败，请检查端口/路径。当前本地：<code>http://localhost:8090/tax.html</code></div>
+
+<nav>
+  <a class="logo" href="index.html"><span>🗓️</span> 日期计算器</a>
+  <div class="links">
+    <a href="index.html">首页</a>
+    <a href="between.html">日期间隔</a>
+    <a href="add.html">日期加减</a>
+    <a href="age.html">年龄计算</a>
+    <a href="weekday.html">星期查询</a>
+    <a href="contract.html">合同工期</a>
+    <a href="retire.html">退休计算</a>
+    <a href="countdown.html">倒数日</a>
+    <a href="solar.html">节气节日</a>
+    <a href="tax.html" class="active">个税计算</a>
+  </div>
+  <button class="nav-btn" onclick="clearHistory()">🗑 清空</button>
+</nav>
+
+<section class="hero">
+  <h1>个税 / 五险一金计算器</h1>
+  <p>输入月薪，快速计算个税、社保、公积金和到手工资（2025年标准）</p>
+</section>
+
+<div class="card">
+  <label for="salary">税前月薪（元）</label>
+  <input type="number" id="salary" placeholder="如 10000" onkeydown="if(event.key==='Enter')calc()" style="width:300px;">
+  <div class="quick-dates">
+    <button onclick="setSalary(5000)">5千</button>
+    <button onclick="setSalary(8000)">8千</button>
+    <button onclick="setSalary(10000)">1万</button>
+    <button onclick="setSalary(15000)">1.5万</button>
+    <button onclick="setSalary(20000)">2万</button>
+    <button onclick="setSalary(30000)">3万</button>
+  </div>
+
+  <label for="city" style="margin-top:16px;">城市（社保基数不同）</label>
+  <select id="city" style="width:300px;">
+    <option value="default">全国通用（默认基数）</option>
+    <option value="beijing">北京</option>
+    <option value="shanghai">上海</option>
+    <option value="guangzhou">广州</option>
+    <option value="shenzhen">深圳</option>
+    <option value="hangzhou">杭州</option>
+    <option value="chengdu">成都</option>
+  </select>
+
+  <label style="margin-top:16px;">
+    <input type="checkbox" id="has-housing-fund" checked> 缴纳公积金
+  </label>
+
+  <button class="btn" onclick="calc()">💰 计算到手工资</button>
+
+  <div class="result" id="res"></div>
+  <button class="copy-btn" onclick="copyResult()">📋 复制结果</button>
+
+  <!-- 税率表说明 -->
+  <div class="policy-info">
+    <h3>📋 2025年个人所得税税率表（综合所得）</h3>
+    <table class="policy-table">
+      <thead>
+        <tr><th>级数</th><th>应纳税所得额（月）</th><th>税率</th><th>速算扣除数</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>≤3,000</td><td>3%</td><td>0</td></tr>
+        <tr><td>2</td><td>3,001~12,000</td><td>10%</td><td>210</td></tr>
+        <tr><td>3</td><td>12,001~25,000</td><td>20%</td><td>1,410</td></tr>
+        <tr><td>4</td><td>25,001~35,000</td><td>25%</td><td>2,660</td></tr>
+        <tr><td>5</td><td>35,001~55,000</td><td>30%</td><td>4,410</td></tr>
+        <tr><td>6</td><td>55,001~80,000</td><td>35%</td><td>7,160</td></tr>
+        <tr><td>7</td><td>&gt;80,000</td><td>45%</td><td>15,160</td></tr>
+      </tbody>
+    </table>
+    <p class="policy-note">💡 起征点：5,000元/月。五险一金在计算应纳税所得额前扣除。</p>
+    <p class="policy-note">📌 五险一金比例因城市略有不同，本工具采用通用比例：养老8%+医疗2%+失业0.5%+公积金12%。</p>
+  </div>
+
+  <div class="history-card" id="historyBox"></div>
+</div>
+
+<footer>
+  <div>© 日期计算器 · 无广告 · 无统计 · 支持农历与工作日计算</div>
+</footer>
+
+<script src="history.js"></script>
+<script>
+function setSalary(amount){
+  document.getElementById('salary').value = amount;
+}
+
+/* 各城市社保基数上下限（2025年近似值） */
+var CITY_LIMITS = {
+  default:  { min: 4250, max: 31884 },
+  beijing:  { min: 6821, max: 35283 },
+  shanghai: { min: 7310, max: 36549 },
+  guangzhou:{ min: 5284, max: 27501 },
+  shenzhen: { min: 5284, max: 27501 },
+  hangzhou: { min: 4812, max: 24060 },
+  chengdu:  { min: 4250, max: 21228 }
+};
+
+/* 五险一金个人缴纳比例 */
+var RATES = {
+  pension:     0.08,   /* 养老8% */
+  medical:     0.02,   /* 医疗2% */
+  unemployment:0.005,  /* 失业0.5% */
+  housing:     0.12    /* 公积金12% */
+};
+
+function calc(){
+  var salary = parseFloat(document.getElementById('salary').value);
+  if(!salary || salary <= 0) return;
+  var city = document.getElementById('city').value;
+  var hasFund = document.getElementById('has-housing-fund').checked;
+  var limits = CITY_LIMITS[city] || CITY_LIMITS.default;
+
+  /* 社保基数 */
+  var socialBase = Math.max(limits.min, Math.min(salary, limits.max));
+  /* 公积金基数 */
+  var fundBase = Math.max(limits.min, Math.min(salary, limits.max));
+
+  /* 五险一金 */
+  var pension = socialBase * RATES.pension;
+  var medical = socialBase * RATES.medical;
+  var unemployment = socialBase * RATES.unemployment;
+  var housing = hasFund ? fundBase * RATES.housing : 0;
+  var totalInsurance = pension + medical + unemployment + housing;
+
+  /* 应纳税所得额 */
+  var taxableIncome = salary - totalInsurance - 5000;
+  if(taxableIncome < 0) taxableIncome = 0;
+
+  /* 个税计算（累进税率） */
+  var tax = 0;
+  var rate = 0, deduction = 0;
+  if(taxableIncome <= 3000){ tax = taxableIncome * 0.03; rate = 3; deduction = 0; }
+  else if(taxableIncome <= 12000){ tax = taxableIncome * 0.10 - 210; rate = 10; deduction = 210; }
+  else if(taxableIncome <= 25000){ tax = taxableIncome * 0.20 - 1410; rate = 20; deduction = 1410; }
+  else if(taxableIncome <= 35000){ tax = taxableIncome * 0.25 - 2660; rate = 25; deduction = 2660; }
+  else if(taxableIncome <= 55000){ tax = taxableIncome * 0.30 - 4410; rate = 30; deduction = 4410; }
+  else if(taxableIncome <= 80000){ tax = taxableIncome * 0.35 - 7160; rate = 35; deduction = 7160; }
+  else { tax = taxableIncome * 0.45 - 15160; rate = 45; deduction = 15160; }
+  if(tax < 0) tax = 0;
+
+  var afterTax = salary - totalInsurance - tax;
+
+  /* 组装结果 */
+  var html = '<div class="big">到手工资：' + afterTax.toLocaleString('zh-CN', {maximumFractionDigits:2}) + ' 元</div>';
+
+  html += '<div class="detail">';
+  html += '💰 税前月薪：<strong>' + salary.toLocaleString() + ' 元</strong><br><br>';
+  html += '📊 五险一金扣除：<br>';
+  html += '&nbsp;&nbsp;🔹 养老保险(8%)：' + pension.toLocaleString('zh-CN',{maximumFractionDigits:2}) + ' 元<br>';
+  html += '&nbsp;&nbsp;🔹 医疗保险(2%)：' + medical.toLocaleString('zh-CN',{maximumFractionDigits:2}) + ' 元<br>';
+  html += '&nbsp;&nbsp;🔹 失业保险(0.5%)：' + unemployment.toLocaleString('zh-CN',{maximumFractionDigits:2}) + ' 元<br>';
+  if(hasFund) html += '&nbsp;&nbsp;🔹 住房公积金(12%)：' + housing.toLocaleString('zh-CN',{maximumFractionDigits:2}) + ' 元<br>';
+  html += '&nbsp;&nbsp;<strong>合计扣除：' + totalInsurance.toLocaleString('zh-CN',{maximumFractionDigits:2}) + ' 元</strong><br><br>';
+  html += '📋 个人所得税：<br>';
+  html += '&nbsp;&nbsp;应纳税所得额：' + taxableIncome.toLocaleString('zh-CN',{maximumFractionDigits:2}) + ' 元（税率' + rate + '%）<br>';
+  html += '&nbsp;&nbsp;<strong>应缴个税：' + tax.toLocaleString('zh-CN',{maximumFractionDigits:2}) + ' 元</strong><br><br>';
+  html += '✅ <strong>到手工资：' + afterTax.toLocaleString('zh-CN',{maximumFractionDigits:2}) + ' 元</strong><br>';
+  html += '&nbsp;&nbsp;（税前' + salary.toLocaleString() + ' - 五险一金' + totalInsurance.toLocaleString('zh-CN',{maximumFractionDigits:0}) + ' - 个税' + tax.toLocaleString('zh-CN',{maximumFractionDigits:0}) + '）<br>';
+  html += '</div>';
+
+  document.getElementById('res').innerHTML = html;
+
+  saveHistory('tax', '月薪' + salary + '元', '到手' + afterTax.toFixed(0) + '元');
+  renderHistory('tax');
+}
+
+/* 复制结果 */
+function copyResult(){
+  var res = document.getElementById('res');
+  if(!res.innerText.trim()) return;
+  var text = res.innerText;
+  navigator.clipboard.writeText(text).then(function(){
+    var btn = document.querySelector('.copy-btn');
+    btn.classList.add('copied'); btn.innerHTML = '✅ 已复制';
+    setTimeout(function(){ btn.classList.remove('copied'); btn.innerHTML = '📋 复制结果'; }, 2000);
+  }).catch(function(){
+    var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    var btn = document.querySelector('.copy-btn');
+    btn.classList.add('copied'); btn.innerHTML = '✅ 已复制';
+    setTimeout(function(){ btn.classList.remove('copied'); btn.innerHTML = '📋 复制结果'; }, 2000);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  document.getElementById('salary').value = 10000;
+  calc();
+});
+</script>
+</body>
+</html>

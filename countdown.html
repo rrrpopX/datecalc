@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN" bgcolor="#F5F5F7">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>倒数日计算 – 日期计算器</title>
+<meta name="description" content="输入一个日期和事件名，计算距今天还有多少天或已过多少天。适合项目截止日期倒数、生日倒计时、纪念日追踪。">
+<meta name="keywords" content="倒数日,纪念日,倒计时,距今天数,日期计算">
+<link rel="canonical" href="countdown.html">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗓️</text></svg>">
+<style>
+  html, body { background-color: #F5F5F7 !important; }
+  #css-safety-banner { color:#fff; background:#DC2626; padding:10px 16px; text-align:center; font-weight:700; display:block; }
+  #css-safety-banner code { background:#7F1D1D; padding:2px 8px; border-radius:4px; }
+</style>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="css-safety-banner" class="css-loaded-ok">⚠️ style.css 加载失败，请检查端口/路径。当前本地：<code>http://localhost:8090/countdown.html</code></div>
+
+<nav>
+  <a class="logo" href="index.html"><span>🗓️</span> 日期计算器</a>
+  <div class="links">
+    <a href="index.html">首页</a>
+    <a href="between.html">日期间隔</a>
+    <a href="add.html">日期加减</a>
+    <a href="age.html">年龄计算</a>
+    <a href="weekday.html">星期查询</a>
+    <a href="contract.html">合同工期</a>
+    <a href="retire.html">退休计算</a>
+    <a href="countdown.html" class="active">倒数日</a>
+    <a href="solar.html">节气节日</a>
+    <a href="tax.html">个税计算</a>
+  </div>
+  <button class="nav-btn" onclick="clearHistory()">🗑 清空</button>
+</nav>
+
+<section class="hero">
+  <h1>倒数日 / 纪念日计算</h1>
+  <p>输入一个日期和事件名，快速计算距今天还有多少天或已过多少天</p>
+</section>
+
+<div class="card">
+  <label for="event-date">目标日期</label>
+  <input type="date" id="event-date" onkeydown="if(event.key==='Enter')calc()">
+  <div class="quick-dates">
+    <button onclick="setQuickDate('today')">今天</button>
+    <button onclick="setQuickDate('nextweek')">下周</button>
+    <button onclick="setQuickDate('nextmonth')">下月</button>
+    <button onclick="setQuickDate('yearend')">今年底</button>
+  </div>
+
+  <label for="event-name" style="margin-top:16px;">事件名称（可选）</label>
+  <input type="text" id="event-name" placeholder="如：项目验收、老婆生日、合同到期" onkeydown="if(event.key==='Enter')calc()">
+
+  <button class="btn" onclick="calc()">📅 计算倒数日</button>
+
+  <div class="result" id="res"></div>
+  <button class="copy-btn" onclick="copyResult()">📋 复制结果</button>
+
+  <div class="history-card" id="historyBox"></div>
+</div>
+
+<footer>
+  <div>© 日期计算器 · 无广告 · 无统计 · 支持农历与工作日计算</div>
+</footer>
+
+<script src="lunar.js"></script>
+<script src="history.js"></script>
+<script>
+var WDNAMES = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+
+function setQuickDate(type){
+  var d = new Date();
+  if(type==='today'){}
+  else if(type==='tomorrow') d.setDate(d.getDate()+1);
+  else if(type==='nextweek') d.setDate(d.getDate()+7);
+  else if(type==='nextmonth') d.setMonth(d.getMonth()+1);
+  else if(type==='yearend'){ d.setMonth(11); d.setDate(31); }
+  var iso = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  document.getElementById('event-date').value = iso;
+}
+
+function calc(){
+  var v = document.getElementById('event-date').value;
+  if(!v) return;
+  var target = new Date(v);
+  if(isNaN(target)) return;
+  var name = document.getElementById('event-name').value.trim() || '目标日期';
+
+  var today = new Date();
+  today.setHours(0,0,0,0);
+  target.setHours(0,0,0,0);
+
+  var diff = Math.round((target - today) / 86400000);
+  var isPast = diff < 0;
+  var isToday = diff === 0;
+  var absDiff = Math.abs(diff);
+
+  /* 农历 */
+  var lunarTxt = '';
+  try { lunarTxt = getLunarFull(target); } catch(e){}
+  var wd = WDNAMES[target.getDay()];
+
+  /* 下一次（如果已过，算明年的） */
+  var nextAnniv = new Date(target);
+  if(isPast){
+    nextAnniv.setFullYear(target.getFullYear() + 1);
+    while(nextAnniv <= today){ nextAnniv.setFullYear(nextAnniv.getFullYear()+1); }
+  }
+
+  var html = '<div class="big">';
+  if(isToday){
+    html += '🎉 今天就是「' + name + '」！';
+  } else if(isPast){
+    html += '📋「' + name + '」已过 ' + absDiff + ' 天';
+  } else {
+    html += '⏳ 距「' + name + '」还有 ' + absDiff + ' 天';
+  }
+  html += '</div>';
+
+  html += '<div class="detail">';
+  html += '📅 目标日期：<strong>' + target.getFullYear()+'年'+(target.getMonth()+1)+'月'+target.getDate()+'日</strong>（' + wd + '）<br>';
+  if(lunarTxt) html += '📜 农历：' + lunarTxt + '<br>';
+
+  if(isToday){
+    html += '✅ 就是今天！<br>';
+  } else if(isPast){
+    html += '📊 已过去：<strong>' + absDiff + ' 天</strong>（约' + Math.floor(absDiff/7) + '周 / 约' + (absDiff/30.44).toFixed(1) + '个月）<br>';
+    var nextDiff = Math.round((nextAnniv - today) / 86400000);
+    html += '🔁 下一个「' + name + '」：' + nextAnniv.getFullYear()+'年'+(nextAnniv.getMonth()+1)+'月'+nextAnniv.getDate()+'日（还有' + nextDiff + '天）<br>';
+  } else {
+    html += '⏰ 距离今天：<strong>' + absDiff + ' 天</strong>（约' + Math.floor(absDiff/7) + '周 / 约' + (absDiff/30.44).toFixed(1) + '个月）<br>';
+  }
+  html += '</div>';
+
+  document.getElementById('res').innerHTML = html;
+
+  var result = isToday ? '今天就是'+name : (isPast ? '已过'+absDiff+'天' : '还有'+absDiff+'天');
+  saveHistory('countdown', name + ' · ' + target.getFullYear()+'-'+(target.getMonth()+1)+'-'+target.getDate(), result);
+  renderHistory('countdown');
+}
+
+/* 复制结果 */
+function copyResult(){
+  var res = document.getElementById('res');
+  if(!res.innerText.trim()) return;
+  var text = res.innerText;
+  navigator.clipboard.writeText(text).then(function(){
+    var btn = document.querySelector('.copy-btn');
+    btn.classList.add('copied'); btn.innerHTML = '✅ 已复制';
+    setTimeout(function(){ btn.classList.remove('copied'); btn.innerHTML = '📋 复制结果'; }, 2000);
+  }).catch(function(){
+    var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    var btn = document.querySelector('.copy-btn');
+    btn.classList.add('copied'); btn.innerHTML = '✅ 已复制';
+    setTimeout(function(){ btn.classList.remove('copied'); btn.innerHTML = '📋 复制结果'; }, 2000);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  setQuickDate('nextmonth');
+  renderHistory('countdown');
+});
+</script>
+</body>
+</html>

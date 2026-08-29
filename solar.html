@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN" bgcolor="#F5F5F7">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>节气节日查询 – 日期计算器</title>
+<meta name="description" content="查询任意年份的24节气日期和中国传统节日，支持农历转换。">
+<meta name="keywords" content="24节气,传统节日,农历,春节,端午,中秋,节气查询">
+<link rel="canonical" href="solar.html">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗓️</text></svg>">
+<style>
+  html, body { background-color: #F5F5F7 !important; }
+  #css-safety-banner { color:#fff; background:#DC2626; padding:10px 16px; text-align:center; font-weight:700; display:block; }
+  #css-safety-banner code { background:#7F1D1D; padding:2px 8px; border-radius:4px; }
+</style>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="css-safety-banner" class="css-loaded-ok">⚠️ style.css 加载失败，请检查端口/路径。当前本地：<code>http://localhost:8090/solar.html</code></div>
+
+<nav>
+  <a class="logo" href="index.html"><span>🗓️</span> 日期计算器</a>
+  <div class="links">
+    <a href="index.html">首页</a>
+    <a href="between.html">日期间隔</a>
+    <a href="add.html">日期加减</a>
+    <a href="age.html">年龄计算</a>
+    <a href="weekday.html">星期查询</a>
+    <a href="contract.html">合同工期</a>
+    <a href="retire.html">退休计算</a>
+    <a href="countdown.html">倒数日</a>
+    <a href="solar.html" class="active">节气节日</a>
+    <a href="tax.html">个税计算</a>
+  </div>
+  <button class="nav-btn" onclick="clearHistory()">🗑 清空</button>
+</nav>
+
+<section class="hero">
+  <h1>节气 / 传统节日查询</h1>
+  <p>查询任意年份的24节气日期和中国传统节日</p>
+</section>
+
+<div class="card">
+  <label for="query-year">查询年份</label>
+  <input type="number" id="query-year" min="1900" max="2100" placeholder="如 2026" onkeydown="if(event.key==='Enter')calc()" style="width:200px;">
+  <button class="btn" onclick="calc()">🌿 查询节气节日</button>
+
+  <div class="result" id="res"></div>
+  <button class="copy-btn" onclick="copyResult()">📋 复制结果</button>
+
+  <div class="history-card" id="historyBox"></div>
+</div>
+
+<footer>
+  <div>© 日期计算器 · 无广告 · 无统计 · 支持农历与工作日计算</div>
+</footer>
+
+<script src="lunar.js"></script>
+<script src="history.js"></script>
+<script>
+/* 24节气名称 */
+var JIEQI = ['小寒','大寒','立春','雨水','惊蛰','春分','清明','谷雨',
+  '立夏','小满','芒种','夏至','小暑','大暑','立秋','处暑',
+  '白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至'];
+
+/* 24节气近似日期（平年基准，闰年微调），格式 [月,日] */
+var JIEQI_DATES = [
+  [1,6],[1,20],[2,4],[2,19],[3,6],[3,21],[4,5],[4,20],
+  [5,6],[5,21],[6,6],[6,21],[7,7],[7,23],[8,8],[8,23],
+  [9,8],[9,23],[10,8],[10,24],[11,7],[11,22],[12,7],[12,22]
+];
+
+/* 传统节日（按农历计算） */
+function getTraditionalFestivals(year){
+  var festivals = [];
+  /* 春节：农历正月初一 */
+  var spring = lunarToSolar(year, 1, 1, false);
+  if(spring) festivals.push({name:'🧧 春节', date: spring, desc:'农历正月初一'});
+  /* 元宵节：农历正月十五 */
+  var lantern = lunarToSolar(year, 1, 15, false);
+  if(lantern) festivals.push({name:'🏮 元宵节', date: lantern, desc:'农历正月十五'});
+  /* 端午节：农历五月初五 */
+  var dragon = lunarToSolar(year, 5, 5, false);
+  if(dragon) festivals.push({name:'🐲 端午节', date: dragon, desc:'农历五月初五'});
+  /* 七夕：农历七月初七 */
+  var qixi = lunarToSolar(year, 7, 7, false);
+  if(qixi) festivals.push({name:'💕 七夕节', date: qixi, desc:'农历七月初七'});
+  /* 中秋节：农历八月十五 */
+  var midautumn = lunarToSolar(year, 8, 15, false);
+  if(midautumn) festivals.push({name:'🌕 中秋节', date: midautumn, desc:'农历八月十五'});
+  /* 重阳节：农历九月初九 */
+  var chongyang = lunarToSolar(year, 9, 9, false);
+  if(chongyang) festivals.push({name:'敬老节（重阳）', date: chongyang, desc:'农历九月初九'});
+  /* 腊八节：农历十二月初八 */
+  var laba = lunarToSolar(year, 12, 8, false);
+  if(laba) festivals.push({name:'🥣 腊八节', date: laba, desc:'农历十二月初八'});
+  /* 除夕：农历十二月最后一天（29或30） */
+  var chuXI30 = lunarToSolar(year, 12, 30, false);
+  var chuXI29 = lunarToSolar(year, 12, 29, false);
+  /* 如果30号存在（大月）就用30号，否则用29号 */
+  if(chuXI30 && chuXI30.getFullYear() === year) festivals.push({name:'🎆 除夕', date: chuXI30, desc:'农历十二月三十'});
+  else if(chuXI29 && chuXI29.getFullYear() === year) festivals.push({name:'🎆 除夕', date: chuXI29, desc:'农历十二月廿九'});
+  return festivals;
+}
+
+/* 农历转公历（二分查找法） */
+function lunarToSolar(year, lunarMonth, lunarDay, isLeap){
+  /* 遍历该年公历日期，找到匹配农历的 */
+  for(var m = lunarMonth; m <= 12; m++){
+    for(var d = 1; d <= 28; d++){
+      var tryDate = new Date(year, m - 1, d);
+      if(tryDate.getFullYear() !== year) continue;
+      try{
+        var lunar = solarToLunar(tryDate);
+        if(lunar.month === lunarMonth && lunar.day === lunarDay){
+          return tryDate;
+        }
+      }catch(e){}
+    }
+  }
+  /* 如果跨年了，往前找 */
+  for(var m2 = 1; m2 < lunarMonth; m2++){
+    for(var d2 = 1; d2 <= 28; d2++){
+      var tryDate2 = new Date(year, m2 - 1, d2);
+      if(tryDate2.getFullYear() !== year) continue;
+      try{
+        var lunar2 = solarToLunar(tryDate2);
+        if(lunar2.month === lunarMonth && lunar2.day === lunarDay){
+          return tryDate2;
+        }
+      }catch(e){}
+    }
+  }
+  return null;
+}
+
+var WDNAMES = ['日','一','二','三','四','五','六'];
+
+function calc(){
+  var year = parseInt(document.getElementById('query-year').value);
+  if(!year || year < 1900 || year > 2100) return;
+
+  var html = '<div class="big">' + year + '年 24节气</div>';
+  html += '<div class="detail" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;">';
+
+  /* 24节气 */
+  for(var i = 0; i < 24; i++){
+    var baseDate = JIEQI_DATES[i];
+    var d = new Date(year, baseDate[0] - 1, baseDate[1]);
+    /* 闰年微调：2月有29号时，2月节气可能差1天，这里用近似 */
+    var dateStr = (baseDate[0]) + '月' + baseDate[1] + '日';
+    var wd = '周' + WDNAMES[d.getDay()];
+    html += '<div style="padding:4px 0;border-bottom:1px solid rgba(37,99,235,.06);">' +
+      '<span style="color:var(--blue-dark);font-weight:600;">' + JIEQI[i] + '</span> ' +
+      '<span style="color:var(--text-muted);font-size:.9rem;">' + dateStr + ' ' + wd + '</span></div>';
+  }
+  html += '</div>';
+
+  /* 传统节日 */
+  html += '<div class="big" style="margin-top:20px;">' + year + '年 传统节日</div>';
+  html += '<div class="detail">';
+  var festivals = getTraditionalFestivals(year);
+  /* 按日期排序 */
+  festivals.sort(function(a, b){ return a.date - b.date; });
+  for(var j = 0; j < festivals.length; j++){
+    var f = festivals[j];
+    var fDate = f.date.getFullYear() + '年' + (f.date.getMonth()+1) + '月' + f.date.getDate() + '日';
+    var fWd = '周' + WDNAMES[f.date.getDay()];
+    /* 判断是否已过 */
+    var today = new Date(); today.setHours(0,0,0,0);
+    var diff = Math.round((f.date - today) / 86400000);
+    var status = '';
+    if(diff === 0) status = ' <span style="color:#22C55E;font-weight:600;">就是今天！</span>';
+    else if(diff > 0) status = ' <span style="color:var(--blue);">还有' + diff + '天</span>';
+    else status = ' <span style="color:var(--text-muted);">已过' + Math.abs(diff) + '天</span>';
+
+    html += '<div style="padding:6px 0;border-bottom:1px solid rgba(37,99,235,.06);">' +
+      '<strong>' + f.name + '</strong> ' + fDate + ' ' + fWd +
+      ' <span style="color:var(--text-muted);font-size:.85rem;">(' + f.desc + ')</span>' +
+      status + '</div>';
+  }
+  html += '</div>';
+
+  /* 公历节日 */
+  html += '<div class="big" style="margin-top:20px;">' + year + '年 公历节日</div>';
+  html += '<div class="detail">';
+  var gregorian = [
+    {name:'元旦', m:1, d:1}, {name:'妇女节', m:3, d:8}, {name:'植树节', m:3, d:12},
+    {name:'清明节', m:4, d:5}, {name:'劳动节', m:5, d:1}, {name:'青年节', m:5, d:4},
+    {name:'儿童节', m:6, d:1}, {name:'建党节', m:7, d:1}, {name:'建军节', m:8, d:1},
+    {name:'教师节', m:9, d:10}, {name:'国庆节', m:10, d:1}, {name:'圣诞节', m:12, d:25}
+  ];
+  for(var k = 0; k < gregorian.length; k++){
+    var g = gregorian[k];
+    html += '<div style="padding:4px 0;display:inline-block;width:33%;"><span style="color:var(--blue-dark);font-weight:600;">' +
+      g.name + '</span> <span style="color:var(--text-muted);font-size:.9rem;">' + g.m + '月' + g.d + '日</span></div>';
+  }
+  html += '</div>';
+
+  document.getElementById('res').innerHTML = html;
+
+  saveHistory('solar', year + '年节气节日', '24节气+' + festivals.length + '个传统节日');
+  renderHistory('solar');
+}
+
+/* 复制结果 */
+function copyResult(){
+  var res = document.getElementById('res');
+  if(!res.innerText.trim()) return;
+  var text = res.innerText;
+  navigator.clipboard.writeText(text).then(function(){
+    var btn = document.querySelector('.copy-btn');
+    btn.classList.add('copied'); btn.innerHTML = '✅ 已复制';
+    setTimeout(function(){ btn.classList.remove('copied'); btn.innerHTML = '📋 复制结果'; }, 2000);
+  }).catch(function(){
+    var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    var btn = document.querySelector('.copy-btn');
+    btn.classList.add('copied'); btn.innerHTML = '✅ 已复制';
+    setTimeout(function(){ btn.classList.remove('copied'); btn.innerHTML = '📋 复制结果'; }, 2000);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  document.getElementById('query-year').value = new Date().getFullYear();
+  calc();
+});
+</script>
+</body>
+</html>
