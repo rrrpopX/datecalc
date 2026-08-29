@@ -52,12 +52,12 @@ a:hover { text-decoration: underline; }
 /* ================== 顶部导航栏（原clone结构：左logo / 中links / 右功能） ================== */
 nav {
   background: #fff;
-  border-bottom: 3px solid var(--blue);   /* 原结构：底部3px主色边（原橙色→现蓝） */
-  padding: 0 32px;
+  border-bottom: 3px solid var(--blue);
+  padding: 0 24px;
   display: flex;
   align-items: center;
-  gap: 28px;
-  height: 64px;
+  gap: 20px;
+  min-height: 64px;
   flex-wrap: wrap;
   position: sticky;
   top: 0;
@@ -80,18 +80,19 @@ nav .logo span { font-size: 1.6rem; }
 /* 中间导航链接（原结构：flex布局，hover/active = 主色背景+白字） */
 nav .links {
   display: flex;
-  gap: 6px;
+  gap: 4px;
   flex-wrap: wrap;
   flex: 1;
 }
 nav .links a {
-  padding: 8px 16px;
+  padding: 6px 12px;
   border-radius: var(--radius);
-  font-size: .95rem;
+  font-size: .9rem;
   color: var(--text);
   font-weight: 500;
   transition: background .18s, color .18s;
   text-decoration: none;
+  white-space: nowrap;
 }
 nav .links a:hover {
   background: var(--blue-soft);
@@ -440,9 +441,9 @@ nav .nav-btn:hover {
 /* ================== 首页工具卡片网格（保留原clone结构，配色改蓝） ================== */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 20px;
-  max-width: 960px;
+  max-width: 1080px;
   margin: 0 auto 40px;
   padding: 0 24px;
 }
