@@ -596,3 +596,54 @@ footer {
   margin-top: 8px;
   color: var(--text-muted);
 }
+
+/* ================== 快捷日期按钮 ================== */
+.quick-dates {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.quick-dates button {
+  background: var(--blue-soft);
+  border: 1.5px solid var(--blue-light);
+  color: var(--blue-dark);
+  padding: 6px 14px;
+  border-radius: var(--radius);
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.quick-dates button:hover {
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue);
+}
+
+/* ================== 复制结果按钮 ================== */
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 8px 18px;
+  background: #fff;
+  border: 1.5px solid var(--separator);
+  border-radius: var(--radius);
+  font-size: .9rem;
+  color: var(--text-light);
+  cursor: pointer;
+  font-weight: 600;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.copy-btn:hover {
+  border-color: var(--blue);
+  color: var(--blue-dark);
+  background: var(--blue-soft);
+}
+.copy-btn.copied {
+  border-color: #22C55E;
+  color: #22C55E;
+  background: #F0FDF4;
+}

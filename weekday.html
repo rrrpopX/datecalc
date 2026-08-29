@@ -49,6 +49,8 @@
 
   <div class="result" id="res"></div>
 
+  <button class="copy-btn" onclick="copyResult()">📋 复制结果</button>
+
   <h2 style="margin-top:28px;font-size:1.15rem;color:var(--blue-dark)">📜 历史上的今天</h2>
   <ul class="history-list" id="history"></ul>
 
@@ -133,6 +135,26 @@ document.addEventListener('DOMContentLoaded', function(){
   renderLunarWd();
   renderHistory('weekday');
 });
+/* 复制结果到剪贴板 */
+function copyResult(){
+  var res = document.getElementById('res');
+  if(!res || !res.innerText.trim()) return;
+  var text = res.innerText;
+  navigator.clipboard.writeText(text).then(function(){
+    var btn = document.querySelector('.copy-btn');
+    btn.classList.add('copied');
+    btn.innerHTML = '✅ 已复制';
+    setTimeout(function(){ btn.classList.remove('copied'); btn.innerHTML = '📋 复制结果'; }, 2000);
+  }).catch(function(){
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    var btn = document.querySelector('.copy-btn');
+    btn.classList.add('copied');
+    btn.innerHTML = '✅ 已复制';
+    setTimeout(function(){ btn.classList.remove('copied'); btn.innerHTML = '📋 复制结果'; }, 2000);
+  });
+}
 </script>
 </body>
 </html>

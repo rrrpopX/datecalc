@@ -56,6 +56,17 @@
     </div>
   </div>
 
+  <!-- ② 新增功能区：快捷日期按钮 -->
+  <div class="quick-dates">
+    <button onclick="setQuickDate('d1','today')">今天</button>
+    <button onclick="setQuickDate('d1','nextweek')">下周</button>
+    <button onclick="setQuickDate('d1','nextmonth')">下月</button>
+    <button onclick="setQuickDate('d1','yearend')">今年底</button>
+    <button onclick="setQuickDate('d2','today')">今天</button>
+    <button onclick="setQuickDate('d2','nextweek')">下周</button>
+    <button onclick="setQuickDate('d2','nextmonth')">下月</button>
+  </div>
+
   <!-- ② 新增功能区：选项（不破坏原row左右两列结构，独立一行） -->
   <div class="options">
     <label class="chk"><input type="checkbox" id="sw-include" checked> 包括结束日期</label>
@@ -68,6 +79,9 @@
 
   <!-- ④ 原结构：结果区（分多行显示，比原clone更详细） -->
   <div class="result" id="res"></div>
+
+  <!-- 复制结果按钮 -->
+  <button class="copy-btn" onclick="copyResult()">📋 复制结果</button>
 
   <!-- ⑤ 新增功能：历史记录 -->
   <div class="history-card" id="historyBox"></div>
@@ -158,6 +172,43 @@ document.addEventListener('DOMContentLoaded', function(){
   renderLunar('d2','lun2');
   renderHistory('between');
 });
+
+/* 复制结果到剪贴板 */
+function copyResult(){
+  var res = document.getElementById('res');
+  if(!res.innerText.trim()) return;
+  var text = res.innerText.replace(/\n/g, '\n');
+  navigator.clipboard.writeText(text).then(function(){
+    var btn = document.querySelector('.copy-btn');
+    btn.classList.add('copied');
+    btn.innerHTML = '✅ 已复制';
+    setTimeout(function(){ btn.classList.remove('copied'); btn.innerHTML = '📋 复制结果'; }, 2000);
+  }).catch(function(){
+    /* 降级方案 */
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    var btn = document.querySelector('.copy-btn');
+    btn.classList.add('copied');
+    btn.innerHTML = '✅ 已复制';
+    setTimeout(function(){ btn.classList.remove('copied'); btn.innerHTML = '📋 复制结果'; }, 2000);
+  });
+}
+
+/* 快捷设置日期 */
+function setQuickDate(inputId, type){
+  var d = new Date();
+  if(type === 'today') { /* 今天 */ }
+  else if(type === 'tomorrow') d.setDate(d.getDate()+1);
+  else if(type === 'nextweek') d.setDate(d.getDate()+7);
+  else if(type === 'nextmonth') d.setMonth(d.getMonth()+1);
+  else if(type === 'yearend') { d.setMonth(11); d.setDate(31); }
+  var iso = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  var el = document.getElementById(inputId);
+  el.value = iso;
+  /* 触发onchange以更新农历 */
+  if(el.onchange) el.onchange();
+}
 </script>
 </body>
 </html>

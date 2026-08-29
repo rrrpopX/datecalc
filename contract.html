@@ -67,6 +67,7 @@
     </label>
     <button class="btn" onclick="calcForward()">计算交付日期</button>
     <div class="result" id="forward-result"></div>
+    <button class="copy-btn" onclick="copyResult()">📋 复制结果</button>
   </div>
 
   <!-- 反算模式 -->
@@ -87,6 +88,7 @@
     </label>
     <button class="btn" onclick="calcReverse()">计算工期天数</button>
     <div class="result" id="reverse-result"></div>
+    <button class="copy-btn" onclick="copyResult()">📋 复制结果</button>
   </div>
 </div>
 
@@ -238,6 +240,32 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('rev-deliver-date').value = future.toISOString().split('T')[0];
   renderHistory('contract');
 });
+/* 复制结果到剪贴板：合并两个结果区的非空文本 */
+function copyResult(){
+  var parts = [];
+  var fwd = document.getElementById('forward-result');
+  var rev = document.getElementById('reverse-result');
+  if(fwd && fwd.innerText.trim()) parts.push(fwd.innerText.trim());
+  if(rev && rev.innerText.trim()) parts.push(rev.innerText.trim());
+  if(!parts.length) return;
+  var text = parts.join('\n');
+  var btns = document.querySelectorAll('.copy-btn');
+  var btn = null;
+  for(var i=0;i<btns.length;i++){ if(btns[i].offsetParent !== null){ btn = btns[i]; break; } }
+  if(!btn) btn = btns[0];
+  navigator.clipboard.writeText(text).then(function(){
+    btn.classList.add('copied');
+    btn.innerHTML = '✅ 已复制';
+    setTimeout(function(){ btn.classList.remove('copied'); btn.innerHTML = '📋 复制结果'; }, 2000);
+  }).catch(function(){
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    btn.classList.add('copied');
+    btn.innerHTML = '✅ 已复制';
+    setTimeout(function(){ btn.classList.remove('copied'); btn.innerHTML = '📋 复制结果'; }, 2000);
+  });
+}
 </script>
 </body>
 </html>
