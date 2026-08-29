@@ -1,44 +1,26 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" bgcolor="#F5F5F7">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>日期间隔计算 | 日期计算器</title>
-<meta name="description" content="计算两个日期之间的天数、周数、月数、年数，支持工作日和法定节假日排除。">
-<meta name="keywords" content="日期计算,天数计算,工作日,日期差,农历">
-<!-- ✅ 安全网：即使外部 style.css 加载失败（路径/端口/404），也有背景+最小样式，绝对不会黑屏 -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日期间隔计算 – 日期计算器</title>
+<meta name="description" content="计算两个日期之间的精确天数、周数、月数、年数；可排除周末与中国法定节假日；显示农历日期。">
+<meta name="keywords" content="日期计算器,日期间隔,天数计算,工作日计算,农历">
+<link rel="canonical" href="between.html">
+<!-- 🔐 CSS加载双保险：1. 内联直接写背景色 2. 失败时显示红色横幅提示 -->
 <style>
-  html, body { background-color: #F5F5F7 !important; color: #1D1D1F; }
-  body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; min-height: 100vh; }
-  /* 只有当外部 style.css 加载失败时才会显示这个横幅 */
-  #css-safety-banner {
-    display: block;
-    background: #FF3B30;
-    color: #fff;
-    padding: 12px 16px;
-    font-size: 15px;
-    line-height: 1.6;
-    text-align: center;
-    font-weight: 500;
-  }
-  #css-safety-banner a { color: #fff; text-decoration: underline; font-weight: 700; }
-  /* 外部 style.css 加载成功后会用 .css-loaded-ok { display:none } 把横幅隐藏掉（见 style.css 末尾） */
+  html, body { background-color: #F5F5F7 !important; }
+  #css-safety-banner { color:#fff; background:#DC2626; padding:10px 16px; text-align:center; font-weight:700; display:block; }
+  #css-safety-banner code { background:#7F1D1D; padding:2px 8px; border-radius:4px; }
 </style>
 <link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>">
 </head>
-<body bgcolor="#F5F5F7">
-<!-- ⚠️ 诊断横幅：CSS加载失败时显示，帮助老板排查黑屏原因 -->
-<div id="css-safety-banner" class="css-loaded-ok">
-  ⚠️ 样式没有加载成功！请不要直接双击文件打开（或用错误端口预览）。→
-  <a href="http://localhost:8090/between.html" target="_blank">点我打开正确地址（localhost:8090）</a>
-  ，或在浏览器里手动输入 <b>http://localhost:8090/between.html</b>
-</div>
+<body>
+<div id="css-safety-banner" class="css-loaded-ok">⚠️ style.css 加载失败，请检查端口/路径是否正确。当前本地：<code>http://localhost:8090/between.html</code></div>
 
-
+<!-- ========== 导航栏（结构严格沿用原clone版：左logo / 中links / 右功能btn） ========== -->
 <nav>
-  <a class="logo" href="index.html"><span>📅</span> 日期计算器</a>
+  <a class="logo" href="index.html"><span>🗓️</span> 日期计算器</a>
   <div class="links">
     <a href="index.html">首页</a>
     <a href="between.html" class="active">日期间隔</a>
@@ -47,224 +29,131 @@
     <a href="weekday.html">星期查询</a>
     <a href="contract.html">合同工期</a>
   </div>
-  <div class="nav-right">
-    <button class="icon-btn" onclick="clearAll()" title="清空">🗑 <span>清空</span></button>
-  </div>
+  <button class="nav-btn" onclick="clearHistory()">🗑 清空</button>
 </nav>
 
+<!-- ========== HERO标题 ========== -->
 <section class="hero">
   <h1>日期间隔计算</h1>
-  <p>计算任意两个日期之间的精确时长</p>
+  <p>计算任意两个日期之间的精确时长（支持排除周末 / 法定节假日）</p>
 </section>
 
+<!-- ========== CARD（严格沿用原clone版结构：.row两列 / .btn / .result，只加功能） ========== -->
 <div class="card">
-  <div class="form-row">
-    <label for="d1">开始日期</label>
-    <input type="date" id="d1" onchange="updateLunarLabels()">
-    <span class="lunar" id="d1-lunar"></span>
+  <!-- ① 原结构：row左右两列 并排 flex -->
+  <div class="row">
+    <div>
+      <label for="d1">开始日期</label>
+      <input type="date" id="d1" onchange="renderLunar('d1','lun1')">
+      <small class="lunar" id="lun1"></small>
+    </div>
+    <div>
+      <label for="d2">结束日期</label>
+      <input type="date" id="d2" onchange="renderLunar('d2','lun2')">
+      <small class="lunar" id="lun2"></small>
+    </div>
   </div>
-  <div class="form-row">
-    <label for="d2">结束日期</label>
-    <input type="date" id="d2" onchange="updateLunarLabels()">
-    <span class="lunar" id="d2-lunar"></span>
-  </div>
-  <div class="option-row">
-    <div class="o-label">包括结束日期</div>
-    <label class="switch" id="sw-include" onclick="toggleSwitch('sw-include', 'include-end')">
-      <input type="checkbox" id="include-end">
-    </label>
-  </div>
-  <div class="option-row">
-    <div class="o-label">排除周末</div>
-    <label class="switch" id="sw-workday" onclick="toggleSwitch('sw-workday', 'workdays')">
-      <input type="checkbox" id="workdays">
-    </label>
-  </div>
-  <div class="option-row" id="holiday-row" style="display:none">
-    <div class="o-label">排除节假日</div>
-    <label class="switch" id="sw-holiday" onclick="toggleSwitch('sw-holiday', 'exclude-holidays')">
-      <input type="checkbox" id="exclude-holidays">
-    </label>
-  </div>
-</div>
 
-<button class="btn" onclick="calc()">计算</button>
+  <!-- ② 新增功能区：选项（不破坏原row左右两列结构，独立一行） -->
+  <div class="options">
+    <label class="chk"><input type="checkbox" id="sw-include" checked> 包括结束日期</label>
+    <label class="chk"><input type="checkbox" id="sw-weekend"> 排除周末（周六/周日）</label>
+    <label class="chk"><input type="checkbox" id="sw-holiday"> 排除中国法定节假日（含调休）</label>
+  </div>
 
-<div class="result" id="res"></div>
+  <!-- ③ 原结构：计算按钮 -->
+  <button class="btn" onclick="calc()">🔍 计算</button>
 
-<div class="card">
-  <h2>📋 历史记录</h2>
-  <ul class="history-list" id="history-list"></ul>
+  <!-- ④ 原结构：结果区（分多行显示，比原clone更详细） -->
+  <div class="result" id="res"></div>
+
+  <!-- ⑤ 新增功能：历史记录 -->
+  <div class="history-card" id="historyBox"></div>
 </div>
 
 <footer>
-  <div>© 2026 日期计算器 — 个人定制工具</div>
+  <div>© 日期计算器 · 无广告 · 无统计 · 支持农历 + 中国法定节假日工作日计算</div>
 </footer>
 
-<!-- 手机底部Tab -->
-<nav class="bottom-tab">
-  <a href="between.html" class="active"><span class="tab-icon">📅</span><span>日期</span></a>
-  <a href="add.html"><span class="tab-icon">➕</span><span>加减</span></a>
-  <a href="contract.html"><span class="tab-icon">📋</span><span>合同</span></a>
-  <a href="age.html"><span class="tab-icon">🎂</span><span>年龄</span></a>
-  <a href="weekday.html"><span class="tab-icon">📆</span><span>星期</span></a>
-</nav>
-
+<script src="lunar.js"></script>
 <script src="holidays.js"></script>
 <script src="history.js"></script>
-<script src="lunar.js"></script>
 <script>
-// iOS风格开关切换
-function toggleSwitch(swId, cbId) {
-  const sw = document.getElementById(swId);
-  const cb = document.getElementById(cbId);
-  sw.classList.toggle('on');
-  cb.checked = !cb.checked;
-  // 联动：排除周末勾选时才显示排除节假日
-  if (cbId === 'workdays') {
-    document.getElementById('holiday-row').style.display = cb.checked ? '' : 'none';
-    if (!cb.checked) {
-      document.getElementById('sw-holiday').classList.remove('on');
-      document.getElementById('exclude-holidays').checked = false;
-    }
-  }
+/* 渲染农历小标签 */
+function renderLunar(inputId, lunarId){
+  var v = document.getElementById(inputId).value;
+  if(!v){ document.getElementById(lunarId).innerHTML=''; return; }
+  try { document.getElementById(lunarId).innerHTML = '📜 ' + getLunarFull(new Date(v)); }
+  catch(e){}
 }
 
-// 更新农历标签
-function updateLunarLabels() {
-  const d1 = document.getElementById('d1').value;
-  const d2 = document.getElementById('d2').value;
-  const l1 = document.getElementById('d1-lunar');
-  const l2 = document.getElementById('d2-lunar');
-  if (d1 && l1) l1.textContent = getLunarFull(d1);
-  if (d2 && l2) l2.textContent = getLunarFull(d2);
+/* 结果格式化 */
+function addRow(parent, label, value, isMain){
+  var r = document.createElement('div');
+  r.className = 'result-row' + (isMain ? ' main' : '');
+  r.innerHTML = '<span class="r-label">'+label+'</span><span class="r-value">'+value+'</span>';
+  parent.appendChild(r);
 }
 
-// 清空
-function clearAll() {
-  document.getElementById('res').innerHTML = '';
-  const today = new Date().toISOString().split('T')[0];
-  const prior = new Date();
-  prior.setDate(prior.getDate() - 30);
-  document.getElementById('d2').value = today;
-  document.getElementById('d1').value = prior.toISOString().split('T')[0];
-  document.getElementById('sw-workday').classList.remove('on');
-  document.getElementById('workdays').checked = false;
-  document.getElementById('sw-include').classList.remove('on');
-  document.getElementById('include-end').checked = false;
-  document.getElementById('holiday-row').style.display = 'none';
-  document.getElementById('sw-holiday').classList.remove('on');
-  document.getElementById('exclude-holidays').checked = false;
-  updateLunarLabels();
-}
+/* 核心计算（保留原clone版结构，仅新增排除逻辑+6行显示） */
+function calc(){
+  var a = new Date(document.getElementById('d1').value);
+  var b = new Date(document.getElementById('d2').value);
+  if(isNaN(a) || isNaN(b)) return;
 
-// 计算
-function calc() {
-  const a = new Date(document.getElementById('d1').value);
-  const b = new Date(document.getElementById('d2').value);
-  if (isNaN(a) || isNaN(b)) return;
+  var includeEnd = document.getElementById('sw-include').checked;
+  var exclWeekend = document.getElementById('sw-weekend').checked;
+  var exclHoliday = document.getElementById('sw-holiday').checked;
 
-  const includeEnd = document.getElementById('include-end').checked;
-  const excludeWeekends = document.getElementById('workdays').checked;
-  const excludeHolidays = document.getElementById('exclude-holidays').checked;
+  if(b < a){ var t=a;a=b;b=t; } /* 自动互换大小 */
+  var startStr = a.getFullYear()+'/'+(a.getMonth()+1)+'/'+a.getDate();
+  var endStr   = b.getFullYear()+'/'+(b.getMonth()+1)+'/'+b.getDate();
 
-  let start = a < b ? new Date(a) : new Date(b);
-  let end = a < b ? new Date(b) : new Date(a);
+  var totalMs = b - a;
+  var days = Math.round(totalMs / 86400000);
+  if(includeEnd) days += 1;
 
-  // 包括结束日就多1天（用于基础计算）；但不含结束日时end还是原end（差几天就差几天）
-  let diffDays = Math.round((end - start) / 864e5);
-  if (includeEnd) diffDays += 1;
+  /* 6行结果 */
+  var weeks = Math.floor(days/7), rDays = days%7;
+  var monthsApprox = (days / 30.44);
+  var yearsApprox = (days / 365.25);
+  var mFloor = Math.floor(monthsApprox), mDays = days - Math.round(mFloor*30.44);
+  var yFloor = Math.floor(yearsApprox),  yMon  = Math.round((yearsApprox - yFloor)*12);
 
-  // 为了保持 countWorkdays 兼容，调整临时end
-  const calcEnd = new Date(start);
-  calcEnd.setDate(calcEnd.getDate() + diffDays - 1); // 最后一天
+  /* 工作日（排除周末+节假日） */
+  var workdays = days;
+  if(exclWeekend || exclHoliday){ workdays = countWorkdays(a, b, exclHoliday, includeEnd); }
 
-  // 工作日数
-  let workdays = excludeWeekends ? countWorkdays(start, calcEnd, excludeHolidays) : diffDays;
-
-  // 月数、年数、周数（按diffDays算）
-  const weeks = Math.floor(diffDays / 7);
-  const remainDays = diffDays % 7;
-
-  // 精确的年+月+天
-  const yd = calcYMD(start, calcEnd, diffDays);
-
-  const result = document.getElementById('res');
-
-  let html = `
-    <div class="result-row main">
-      <div class="r-label">天</div>
-      <div class="r-value">${diffDays.toLocaleString()}<span class="unit">天</span></div>
-    </div>
-    <div class="result-row">
-      <div class="r-label">周</div>
-      <div class="r-value">${weeks}<span class="unit">周</span><span class="small">${remainDays}天</span></div>
-    </div>
-    <div class="result-row">
-      <div class="r-label">月</div>
-      <div class="r-value">${yd.months}<span class="unit">个月</span><span class="small">${yd.mdays}天</span></div>
-    </div>
-    <div class="result-row">
-      <div class="r-label">年</div>
-      <div class="r-value">${yd.years}<span class="unit">年</span><span class="small">${yd.ydays}天</span></div>
-    </div>
-    <div class="result-row">
-      <div class="r-label">年月</div>
-      <div class="r-value">${yd.years}<span class="unit">年</span>${yd.months}<span class="unit">个月</span><span class="small">${yd.mdays}天</span></div>
-    </div>`;
-
-  if (excludeWeekends) {
-    const note = excludeHolidays ? '（排除周末+法定节假日）' : '（仅排除周末）';
-    html += `<div class="result-row">
-      <div class="r-label">工作日</div>
-      <div class="r-value">${workdays.toLocaleString()}<span class="unit">天</span><span class="small">${note}</span></div>
-    </div>`;
+  /* 渲染结果 */
+  var res = document.getElementById('res');
+  res.innerHTML = '';
+  addRow(res, '<b>总天数</b>', days.toLocaleString() + ' 天', true);
+  addRow(res, '周 + 天',   weeks.toLocaleString() + ' 周 ' + rDays + ' 天');
+  addRow(res, '约月数',     monthsApprox.toFixed(1) + ' 个月');
+  addRow(res, '约年数',     yearsApprox.toFixed(2) + ' 年');
+  addRow(res, '年 + 月',    yFloor + ' 年 ' + yMon + ' 个月');
+  if(exclWeekend || exclHoliday){
+    var hint = [];
+    if(exclWeekend) hint.push('周末');
+    if(exclHoliday) hint.push('节假日');
+    addRow(res, '工作日（除'+hint.join('/')+'）', '<b style="color:#2563EB">'+workdays.toLocaleString()+'</b> 天');
   }
 
-  result.innerHTML = html;
-
-  // 保存历史
-  const fmt = d => `${d.getMonth()+1}月${d.getDate()}日`;
-  const title = `${fmt(start)} → ${fmt(calcEnd)}${includeEnd?'（含结束日）':''}`;
-  let resultStr = `总${diffDays}天 / ${weeks}周${remainDays}天 / ${yd.months}月${yd.mdays}天`;
-  if (excludeWeekends) resultStr += ` / 工作日${workdays}天${excludeHolidays?'(含节假日)':''}`;
-  saveHistory('between', title, resultStr);
+  /* 保存历史 */
+  var title = startStr + ' → ' + endStr;
+  var result = days + ' 天' + ((exclWeekend||exclHoliday) ? '（工作日'+workdays+'）' : '');
+  saveHistory('between', title, result);
   renderHistory('between');
 }
 
-// 计算年月日差
-function calcYMD(start, end, totalDays) {
-  let years = end.getFullYear() - start.getFullYear();
-  let months = end.getMonth() - start.getMonth();
-  let days = end.getDate() - start.getDate();
-
-  if (days < 0) {
-    months -= 1;
-    const prev = new Date(end.getFullYear(), end.getMonth(), 0);
-    days += prev.getDate();
-  }
-  if (months < 0) {
-    years -= 1;
-    months += 12;
-  }
-  // 年月+剩余天数（总天数 = 年月部分 + 剩余天数）
-  // 剩余天数用总天数反推：year= floor(days/365)，month 部分精确，剩下的 days
-  const totalMonths = years * 12 + months;
-  const calendarMDays = (totalMonths / 12 * 365.25);
-  const remain = totalDays - Math.round(totalMonths * 30.44);
-  const ymdays = Math.max(0, remain);
-
-  return {
-    years: years,
-    months: months,
-    mdays: days,
-    ydays: totalDays - years * 365 - Math.floor(years / 4) // 简单反推剩余天数（不含闰年）
-  };
-}
-
-// 初始化
-document.addEventListener('DOMContentLoaded', () => {
-  clearAll();
+/* 初始化 */
+document.addEventListener('DOMContentLoaded', function(){
+  var today = new Date();
+  var past = new Date(); past.setDate(past.getDate() - 30);
+  document.getElementById('d1').valueAsDate = past;
+  document.getElementById('d2').valueAsDate = today;
+  renderLunar('d1','lun1');
+  renderLunar('d2','lun2');
   renderHistory('between');
 });
 </script>
