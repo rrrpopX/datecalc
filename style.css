@@ -802,3 +802,10 @@ body.preview-mobile .bottom-tab a:active { background: var(--separator); }
   .bottom-tab a { font-size: .65rem; }
   .bottom-tab a .tab-icon { font-size: 1.2rem; }
 }
+
+/* ================== 🔐 安全网横幅隐藏开关
+   只有 style.css 真正加载成功，下面这行才会生效。
+   如果 CSS 加载失败（路径/端口/404），这条规则不会运行，
+   HTML 内联 style 里定义的 #css-safety-banner 就显示红色提示。
+   ============== */
+.css-loaded-ok { display: none !important; }

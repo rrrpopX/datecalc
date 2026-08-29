@@ -7,10 +7,35 @@
 <title>日期间隔计算 | 日期计算器</title>
 <meta name="description" content="计算两个日期之间的天数、周数、月数、年数，支持工作日和法定节假日排除。">
 <meta name="keywords" content="日期计算,天数计算,工作日,日期差,农历">
+<!-- ✅ 安全网：即使外部 style.css 加载失败（路径/端口/404），也有背景+最小样式，绝对不会黑屏 -->
+<style>
+  html, body { background-color: #F5F5F7 !important; color: #1D1D1F; }
+  body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; min-height: 100vh; }
+  /* 只有当外部 style.css 加载失败时才会显示这个横幅 */
+  #css-safety-banner {
+    display: block;
+    background: #FF3B30;
+    color: #fff;
+    padding: 12px 16px;
+    font-size: 15px;
+    line-height: 1.6;
+    text-align: center;
+    font-weight: 500;
+  }
+  #css-safety-banner a { color: #fff; text-decoration: underline; font-weight: 700; }
+  /* 外部 style.css 加载成功后会用 .css-loaded-ok { display:none } 把横幅隐藏掉（见 style.css 末尾） */
+</style>
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>">
 </head>
-<body>
+<body bgcolor="#F5F5F7">
+<!-- ⚠️ 诊断横幅：CSS加载失败时显示，帮助老板排查黑屏原因 -->
+<div id="css-safety-banner" class="css-loaded-ok">
+  ⚠️ 样式没有加载成功！请不要直接双击文件打开（或用错误端口预览）。→
+  <a href="http://localhost:8090/between.html" target="_blank">点我打开正确地址（localhost:8090）</a>
+  ，或在浏览器里手动输入 <b>http://localhost:8090/between.html</b>
+</div>
+
 
 <nav>
   <a class="logo" href="index.html"><span>📅</span> 日期计算器</a>

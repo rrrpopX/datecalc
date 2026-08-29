@@ -4,10 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>合同工期计算器 | 日期计算器</title>
+  <!-- ✅ 安全网：即使外部 style.css 加载失败，也有背景+最小样式，绝对不会黑屏 -->
+  <style>
+    html, body { background-color: #F5F5F7 !important; color: #1D1D1F; }
+    body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; min-height: 100vh; }
+    #css-safety-banner { display:block; background:#FF3B30; color:#fff; padding:12px 16px; font-size:15px; line-height:1.6; text-align:center; font-weight:500; }
+    #css-safety-banner a { color:#fff; text-decoration:underline; font-weight:700; }
+  </style>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>">
 </head>
-<body>
+<body bgcolor="#F5F5F7">
+<div id="css-safety-banner" class="css-loaded-ok">
+  ⚠️ 样式没有加载成功！→ <a href="http://localhost:8090/contract.html" target="_blank">点我打开正确地址（localhost:8090）</a>
+</div>
+
 <nav>
   <a class="logo" href="index.html"><span>📅</span> 日期计算器</a>
   <div class="links">
